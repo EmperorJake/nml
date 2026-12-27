@@ -547,6 +547,7 @@ constant_numbers = {
     "ROADTYPE_FLAG_NO_HOUSES"         : 2,
     "ROADTYPE_FLAG_HIDDEN"            : 3,
     "ROADTYPE_FLAG_TOWN_BUILD"        : 4,
+    "ROADTYPE_FLAG_DIAGONAL_MOVEMENT" : 5,  # Emperor Patchpack
 
     # tramtype flags
     "TRAMTYPE_FLAG_CATENARY"          : 0,
@@ -554,6 +555,7 @@ constant_numbers = {
     "TRAMTYPE_FLAG_NO_HOUSES"         : 2,
     "TRAMTYPE_FLAG_HIDDEN"            : 3,
     "TRAMTYPE_FLAG_TOWN_BUILD"        : 4,
+    "TRAMTYPE_FLAG_DIAGONAL_MOVEMENT" : 5,  # Emperor Patchpack
 
     # special values for road/tram/railtype var 0x45
     "ROADTYPE_OTHER_GRF"        : 0xFE,

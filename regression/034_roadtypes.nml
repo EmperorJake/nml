@@ -2,6 +2,14 @@
 item(FEAT_ROADTYPES, regression_road, 0) {
     property {
         label: "ROAD";
+        roadtype_flags: bitmask(ROADTYPE_FLAG_TOWN_BUILD, ROADTYPE_FLAG_DIAGONAL_MOVEMENT);
         speed_limit: 130km/h;
+    }
+}
+
+item(FEAT_TRAMTYPES, regression_tram, 0) {
+    property {
+        label: "TRAM";
+        tramtype_flags: bitmask(TRAMTYPE_FLAG_CATENARY, TRAMTYPE_FLAG_DIAGONAL_MOVEMENT);
     }
 }

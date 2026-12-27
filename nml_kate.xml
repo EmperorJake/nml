@@ -704,6 +704,7 @@
       <item> REQUIRES_TTDPATCH </item>
       <item> ROAD </item>
       <item> ROADTYPE_FLAG_CATENARY </item>
+      <item> ROADTYPE_FLAG_DIAGONAL_MOVEMENT </item>
       <item> ROADTYPE_FLAG_HIDDEN </item>
       <item> ROADTYPE_FLAG_NO_HOUSES </item>
       <item> ROADTYPE_FLAG_NO_LEVEL_CROSSING </item>
@@ -973,6 +974,7 @@
       <item> TRAIN_FLAG_SPRITE_STACK </item>
       <item> TRAIN_FLAG_TILT </item>
       <item> TRAMTYPE_FLAG_CATENARY </item>
+      <item> TRAMTYPE_FLAG_DIAGONAL_MOVEMENT </item>
       <item> TRAMTYPE_FLAG_HIDDEN </item>
       <item> TRAMTYPE_FLAG_NO_HOUSES </item>
       <item> TRAMTYPE_FLAG_NO_LEVEL_CROSSING </item>
