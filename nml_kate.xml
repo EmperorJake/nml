@@ -83,6 +83,8 @@
       <item> FEAT_SIGNALS </item>
       <item> FEAT_INDUSTRIES </item>
       <item> FEAT_ROADSTOPS </item>
+      <item> FEAT_NEWLANDSCAPE </item>
+      <item> FEAT_TOWN </item>
     </list>
     <list name="builtin">
       <item> format_string </item>
@@ -139,6 +141,7 @@
       <item> STORE_PERM </item>
       <item> hasbit </item>
       <item> LOAD_PERM </item>
+      <item> extended_feature_test </item>
     </list>
     <list name="constants">
       <item> 256_persistent_registers </item>
@@ -338,6 +341,10 @@
       <item> CORNER_W </item>
       <item> CROP </item>
       <item> DEFAULT_CARGO_FIRST_REFITTABLE </item>
+      <item> DIAGDIR_NE </item>
+      <item> DIAGDIR_NW </item>
+      <item> DIAGDIR_SE </item>
+      <item> DIAGDIR_SW </item>
       <item> DIFFICULTY_CUSTOM </item>
       <item> DIFFICULTY_EASY </item>
       <item> DIFFICULTY_HARD </item>
@@ -373,6 +380,16 @@
       <item> ENGINE_CLASS_MONORAIL </item>
       <item> ENGINE_CLASS_STEAM </item>
       <item> ERROR </item>
+      <item> EXTRA_STATION_NAME_FLAG_AIRPORT </item>
+      <item> EXTRA_STATION_NAME_FLAG_DOCK </item>
+      <item> EXTRA_STATION_NAME_FLAG_HELIPORT </item>
+      <item> EXTRA_STATION_NAME_FLAG_NEAR_WATER_ONLY </item>
+      <item> EXTRA_STATION_NAME_FLAG_NOT_NEAR_WATER </item>
+      <item> EXTRA_STATION_NAME_FLAG_NOT_TOWN_CENTRE </item>
+      <item> EXTRA_STATION_NAME_FLAG_OIL_RIG </item>
+      <item> EXTRA_STATION_NAME_FLAG_RAIL </item>
+      <item> EXTRA_STATION_NAME_FLAG_ROAD </item>
+      <item> EXTRA_STATION_NAME_FLAG_TOWN_CENTRE_ONLY </item>
       <item> FACILITY_AIRPORT </item>
       <item> FACILITY_BUS_STOP </item>
       <item> FACILITY_DOCK </item>
@@ -386,6 +403,7 @@
       <item> GAMEMODE_EDITOR </item>
       <item> GAMEMODE_GAME </item>
       <item> GAMEMODE_MENU </item>
+      <item> GENERIC_CALLBACK </item>
       <item> GROUNDSPRITE_CLEARED </item>
       <item> GROUNDSPRITE_CONCRETE </item>
       <item> GROUNDSPRITE_DESERT </item>
@@ -522,10 +540,13 @@
       <item> MAP_TYPE_X_BIGGER </item>
       <item> MAP_TYPE_Y_BIGGER </item>
       <item> MGLV </item>
+      <item> MISC_GUI </item>
       <item> MONO </item>
       <item> MUST_LOAD_AFTER </item>
       <item> MUST_LOAD_BEFORE </item>
       <item> NEW_CARGO_SPRITE </item>
+      <item> NEW_LANDSCAPE_ID_ROCKS </item>
+      <item> NEW_LANDSCAPE_TYPE_ROCKS </item>
       <item> NEW_SIGNALS </item>
       <item> NOALPHA </item>
       <item> NOANIM </item>
@@ -535,8 +556,28 @@
       <item> NOWHITE </item>
       <item> NO_CARGO_CLASS </item>
       <item> NO_CLIMATE </item>
+      <item> NO_ENTRY_SIGNAL </item>
+      <item> OBJECT_EF_FLAG_ADJUST_Z </item>
+      <item> OBJECT_EF_FLAG_FOUNDATION_LOWER </item>
+      <item> OBJECT_EF_FLAG_INCLINE_FOUNDATION </item>
       <item> OBJECT_TYPE_NO_OBJECT </item>
       <item> OBJECT_TYPE_OTHER_GRF </item>
+      <item> OBJECT_VIEWPORT_MAP_TILE_TYPE_CLEAR </item>
+      <item> OBJECT_VIEWPORT_MAP_TILE_TYPE_DEFAULT </item>
+      <item> OBJECT_VIEWPORT_MAP_TILE_TYPE_DESERT </item>
+      <item> OBJECT_VIEWPORT_MAP_TILE_TYPE_FIELDS </item>
+      <item> OBJECT_VIEWPORT_MAP_TILE_TYPE_GRASS </item>
+      <item> OBJECT_VIEWPORT_MAP_TILE_TYPE_HOUSE </item>
+      <item> OBJECT_VIEWPORT_MAP_TILE_TYPE_ROCKS </item>
+      <item> OBJECT_VIEWPORT_MAP_TILE_TYPE_ROUGH </item>
+      <item> OBJECT_VIEWPORT_MAP_TILE_TYPE_SNOW </item>
+      <item> OBJECT_VIEWPORT_MAP_TILE_TYPE_TREES </item>
+      <item> OBJECT_VIEWPORT_MAP_TILE_TYPE_TREE_GROUND_GRASS </item>
+      <item> OBJECT_VIEWPORT_MAP_TILE_TYPE_TREE_GROUND_ROUGH </item>
+      <item> OBJECT_VIEWPORT_MAP_TILE_TYPE_TREE_GROUND_ROUGH_SNOW </item>
+      <item> OBJECT_VIEWPORT_MAP_TILE_TYPE_TREE_GROUND_SHORE </item>
+      <item> OBJECT_VIEWPORT_MAP_TILE_TYPE_TREE_GROUND_SNOW_DESERT </item>
+      <item> OBJECT_VIEWPORT_MAP_TILE_TYPE_WATER </item>
       <item> OBJ_ANIM_IS_BUILT </item>
       <item> OBJ_ANIM_PERIODIC </item>
       <item> OBJ_ANIM_SYNC </item>
@@ -609,6 +650,7 @@
       <item> PRE_SIGNAL </item>
       <item> PRE_SIGNAL_SEMAPHORE </item>
       <item> PRE_SIGNAL_SEMAPHORE_PBS </item>
+      <item> PROGRAMMABLE_PRE_SIGNAL </item>
       <item> PR_BUILD_AQUEDUCT </item>
       <item> PR_BUILD_BRIDGE </item>
       <item> PR_BUILD_CANAL </item>
@@ -684,6 +726,8 @@
       <item> PR_TERRAFORM </item>
       <item> PR_TOWN_ACTION </item>
       <item> RAIL </item>
+      <item> RAILTYPE_ADJACENT_CROSSING_NORTH </item>
+      <item> RAILTYPE_ADJACENT_CROSSING_SOUTH </item>
       <item> RAILTYPE_FLAG_ALLOW_90DEG </item>
       <item> RAILTYPE_FLAG_CATENARY </item>
       <item> RAILTYPE_FLAG_DISALLOW_90DEG </item>
@@ -703,6 +747,17 @@
       <item> REQUIRES_OPENTTD </item>
       <item> REQUIRES_TTDPATCH </item>
       <item> ROAD </item>
+      <item> ROADBIT_NE </item>
+      <item> ROADBIT_NW </item>
+      <item> ROADBIT_SE </item>
+      <item> ROADBIT_SW </item>
+      <item> ROADTYPE_COLLISION_MODE_ELEVATED </item>
+      <item> ROADTYPE_COLLISION_MODE_NONE </item>
+      <item> ROADTYPE_COLLISION_MODE_NORMAL </item>
+      <item> ROADTYPE_EXTRA_FLAG_NO_SCRIPT_BUILD </item>
+      <item> ROADTYPE_EXTRA_FLAG_NO_TOWN_MODIFY </item>
+      <item> ROADTYPE_EXTRA_FLAG_NO_TRAIN_COLLISION </item>
+      <item> ROADTYPE_EXTRA_FLAG_NO_TUNNELS </item>
       <item> ROADTYPE_FLAG_CATENARY </item>
       <item> ROADTYPE_FLAG_DIAGONAL_MOVEMENT </item>
       <item> ROADTYPE_FLAG_HIDDEN </item>
@@ -721,16 +776,32 @@
       <item> RST_AVAILABILITY_TYPE_ALL </item>
       <item> RST_AVAILABILITY_TYPE_FREIGHT </item>
       <item> RST_AVAILABILITY_TYPE_PASSENGER </item>
+      <item> RST_BRIDGE_PILLAR_FLAG_CORNER_E </item>
+      <item> RST_BRIDGE_PILLAR_FLAG_CORNER_N </item>
+      <item> RST_BRIDGE_PILLAR_FLAG_CORNER_S </item>
+      <item> RST_BRIDGE_PILLAR_FLAG_CORNER_W </item>
+      <item> RST_BRIDGE_PILLAR_FLAG_EDGE_NE </item>
+      <item> RST_BRIDGE_PILLAR_FLAG_EDGE_NW </item>
+      <item> RST_BRIDGE_PILLAR_FLAG_EDGE_SE </item>
+      <item> RST_BRIDGE_PILLAR_FLAG_EDGE_SW </item>
       <item> RST_DRAW_FLAG_BAY_ROAD </item>
       <item> RST_DRAW_FLAG_DRIVE_THROUGH_ROAD_OVERLAY </item>
       <item> RST_DRAW_FLAG_WAYPOINT_GROUND </item>
+      <item> RST_GENERAL_FLAG_BUILD_MENU_DRAW_DISABLED_VIEWS </item>
       <item> RST_GENERAL_FLAG_BUILD_MENU_ROAD_ONLY </item>
       <item> RST_GENERAL_FLAG_BUILD_MENU_TRAM_ONLY </item>
       <item> RST_GENERAL_FLAG_DRAW_MODE_REGISTER </item>
       <item> RST_GENERAL_FLAG_DRIVE_THROUGH_ONLY </item>
       <item> RST_GENERAL_FLAG_NO_AUTO_ROAD_CONNECTION </item>
       <item> RST_GENERAL_FLAG_NO_CATENARY </item>
+      <item> RST_GENERAL_FLAG_NO_ONE_WAY_OVERLAY </item>
       <item> RST_GENERAL_FLAG_RANDOM_ANIMATION </item>
+      <item> RST_OWI_EAST_BOUND </item>
+      <item> RST_OWI_NORTH_BOUND </item>
+      <item> RST_OWI_NO_ENTRY </item>
+      <item> RST_OWI_SOUTH_BOUND </item>
+      <item> RST_OWI_TWO_WAY </item>
+      <item> RST_OWI_WEST_BOUND </item>
       <item> RST_TYPE_BUS </item>
       <item> RST_TYPE_TRUCK </item>
       <item> RST_TYPE_WAYPOINT </item>
@@ -753,6 +824,24 @@
       <item> SHIP_FLAG_NO_BREAKDOWN_SMOKE </item>
       <item> SHIP_FLAG_SPRITE_STACK </item>
       <item> SIGNALS </item>
+      <item> SIGNAL_CONTEXT_BRIDGE_MIDDLE </item>
+      <item> SIGNAL_CONTEXT_GUI </item>
+      <item> SIGNAL_CONTEXT_TRACK </item>
+      <item> SIGNAL_CONTEXT_TUNNEL_BRIDGE_ENTRANCE </item>
+      <item> SIGNAL_CONTEXT_TUNNEL_BRIDGE_EXIT </item>
+      <item> SIGNAL_RESTRICTION_INFO_MAY_REVERSE </item>
+      <item> SIGNAL_RESTRICTION_INFO_RESERVE_THROUGH_ALWAYS </item>
+      <item> SIGNAL_RESTRICTION_INFO_RESTRICTED </item>
+      <item> SIGNAL_SIDE_LEFT </item>
+      <item> SIGNAL_SIDE_RIGHT </item>
+      <item> SIGNAL_TYPE_COMBO </item>
+      <item> SIGNAL_TYPE_ENTRY </item>
+      <item> SIGNAL_TYPE_EXIT </item>
+      <item> SIGNAL_TYPE_NORMAL </item>
+      <item> SIGNAL_TYPE_NO_ENTRY </item>
+      <item> SIGNAL_TYPE_PBS </item>
+      <item> SIGNAL_TYPE_PBS_ONEWAY </item>
+      <item> SIGNAL_TYPE_PROG </item>
       <item> SLOPED_RAILS </item>
       <item> SLOPE_E </item>
       <item> SLOPE_ENW </item>
@@ -973,6 +1062,13 @@
       <item> TRAIN_FLAG_NO_BREAKDOWN_SMOKE </item>
       <item> TRAIN_FLAG_SPRITE_STACK </item>
       <item> TRAIN_FLAG_TILT </item>
+      <item> TRAMTYPE_COLLISION_MODE_ELEVATED </item>
+      <item> TRAMTYPE_COLLISION_MODE_NONE </item>
+      <item> TRAMTYPE_COLLISION_MODE_NORMAL </item>
+      <item> TRAMTYPE_EXTRA_FLAG_NO_SCRIPT_BUILD </item>
+      <item> TRAMTYPE_EXTRA_FLAG_NO_TOWN_MODIFY </item>
+      <item> TRAMTYPE_EXTRA_FLAG_NO_TRAIN_COLLISION </item>
+      <item> TRAMTYPE_EXTRA_FLAG_NO_TUNNELS </item>
       <item> TRAMTYPE_FLAG_CATENARY </item>
       <item> TRAMTYPE_FLAG_DIAGONAL_MOVEMENT </item>
       <item> TRAMTYPE_FLAG_HIDDEN </item>
@@ -1235,6 +1331,7 @@
       <item> VEHICLE_FLAG_DISABLE_EXCLUSIVE_PREVIEW </item>
       <item> VEHICLE_FLAG_DISABLE_NEW_VEHICLE_MESSAGE </item>
       <item> VEHICLE_FLAG_NO_BREAKDOWN_SMOKE </item>
+      <item> VEHICLE_FLAG_SHIP_IS_DOUBLE_ENDED </item>
       <item> VEHICLE_FLAG_SYNC_VARIANT_EXCLUSIVE_PREVIEW </item>
       <item> VEHICLE_FLAG_SYNC_VARIANT_RELIABILITY </item>
       <item> VEHICLE_FLAG_TRAIN_HAS_CAB </item>
