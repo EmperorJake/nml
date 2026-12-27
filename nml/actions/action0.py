@@ -16,7 +16,7 @@ with NML; if not, write to the Free Software Foundation, Inc.,
 from nml import expression, generic, grfstrings, nmlop
 from nml.actions import action4, action6, action7, actionD, base_action
 from nml.actions.action0properties import Action0Property, BaseAction0Property, properties, two_byte_property
-from nml.ast import general
+from nml.ast import general, grf
 
 
 class BlockAllocation:
@@ -53,11 +53,12 @@ class BlockAllocation:
     @type filled: C{dict} of C{int}
     """
 
-    def __init__(self, first, last, name, dynamic_allocation=True):
+    def __init__(self, first, last, name, dynamic_allocation=True, allow_generic=False):
         self.first = first
         self.last = last
         self.name = name
         self.dynamic_allocation = dynamic_allocation
+        self.allow_generic = allow_generic
         self.allocated = {}
         self.filled = {}
 
@@ -93,6 +94,8 @@ class BlockAllocation:
         @return: Whether the block fits entirely in the available address space.
         @rtype:  C{bool}
         """
+        if self.allow_generic and addr == -2 and length == 1:
+            return True
         return addr >= 0 and addr + length - 1 <= self.last
 
     def get_size(self, addr):
@@ -189,7 +192,7 @@ class BlockAllocation:
 
 # Available IDs for each feature.
 # Maximum allowed id (houses and indtiles in principle allow up to 511, but action3 does not accept extended bytes).
-used_ids = [
+used_ids = dict(enumerate([
     BlockAllocation(116, 0xFFFF, "Train"),
     BlockAllocation(88, 0xFFFF, "Road Vehicle"),
     BlockAllocation(11, 0xFFFF, "Ship"),
@@ -198,28 +201,30 @@ used_ids = [
     BlockAllocation(0, 8, "Canal", False),
     BlockAllocation(0, 15, "Bridge", False),
     BlockAllocation(0, 4095, "House"),
-    BlockAllocation(0, -1, "Global", False),
+    BlockAllocation(0, 0, "Global", False),
     BlockAllocation(0, 511, "Industry Tile"),
     BlockAllocation(0, 127, "Industry"),
     BlockAllocation(0, 63, "Cargo"),
     BlockAllocation(0, -1, "Sound"),
     BlockAllocation(0, 127, "Airport"),
-    BlockAllocation(0, -1, "Signal", False),
-    BlockAllocation(0, 64000, "Object"),
+    BlockAllocation(0, 0, "Signal", False),
+    BlockAllocation(0, 64000 - 1, "Object"),
     BlockAllocation(0, 63, "Railtype"),
     BlockAllocation(0, 255, "Airport Tile"),
     BlockAllocation(0, 62, "Roadtype"),
     BlockAllocation(0, 62, "Tramtype"),
     BlockAllocation(0, 0xFFFE, "RoadStop"),  # UINT16_MAX - 1
     BlockAllocation(0, 64000, "Badge"),
-]
+]))
+used_ids[0xE1] = BlockAllocation(0, 255, "NewLandscape")
+used_ids[0xE2] = BlockAllocation(-1, -1, "Town", False, True)
 
 
 def print_stats():
     """
     Print statistics about used ids.
     """
-    for feature in used_ids:
+    for feature in used_ids.values():
         used = feature.get_num_allocated()
         if used > 0 and feature.dynamic_allocation:
             generic.print_info("{} items: {}/{}".format(feature.name, used, feature.get_max_allocated()))
@@ -447,7 +452,7 @@ def get_property_info_list(feature, name):
     @rtype: C{list} of C{dict}
     """
     # Validate feature
-    assert feature in range(0, len(properties))  # guaranteed by item
+    assert feature in properties  # guaranteed by item
     if properties[feature] is None:
         raise generic.ScriptError(
             "Setting properties for feature '{}' is not possible, no properties are defined.".format(
@@ -508,6 +513,9 @@ def parse_property_value(prop_info, value, unit=None, size_bit=None):
     @return: List of values to actually use (in nfo) for the property
     @rtype: L{Expression}
     """
+    action_list = []
+    action_list_append = []
+
     # Change value to use, except when the 'nfo' unit is used
     if unit is None or unit.type != "nfo":
         # Save the original value to test conversion against it
@@ -554,18 +562,24 @@ def parse_property_value(prop_info, value, unit=None, size_bit=None):
     if "value_function" in prop_info:
         value = prop_info["value_function"](value)
 
+    # Apply value_function if it exists
+    if "value_function_ex" in prop_info:
+        value, extra_actions, extra_append_actions = prop_info["value_function_ex"](value)
+        action_list.extend(extra_actions)
+        action_list_append.extend(extra_append_actions)
+
     # Make multitile houses work
     if size_bit is not None:
         num_ids = house_sizes[size_bit]
         assert "multitile_function" in prop_info
         ret = prop_info["multitile_function"](value, num_ids, size_bit)
         assert len(ret) == num_ids
-        return ret
+        return (ret, action_list, action_list_append)
     else:
-        return [value]
+        return ([value], action_list, action_list_append)
 
 
-def parse_property(prop_info, value_list, feature, id):
+def parse_property(prop_info, value_list, feature, id, length_prefixed=False):
     """
     Parse a single property
 
@@ -645,7 +659,10 @@ def parse_property(prop_info, value_list, feature, id):
 
             else:
                 tmp_param, tmp_param_actions = actionD.get_tmp_parameter(value)
-                mods.append((tmp_param, prop_info["size"], i * prop_info["size"] + 1))
+                value_offset = i * prop_info["size"] + 1
+                if length_prefixed:
+                    value_offset = value_offset + (i + 1)
+                mods.append((tmp_param, prop_info["size"], value_offset))
                 action_list.extend(tmp_param_actions)
                 value = expression.ConstantNumeric(0)
 
@@ -654,7 +671,9 @@ def parse_property(prop_info, value_list, feature, id):
         # Now, write a single Action0 Property with all of these values
         prop_num = apply_threshold(prop_info["num"])
         if prop_num != -1:
-            props = [Action0Property(prop_num, final_values, prop_info["size"])]
+            prop = Action0Property(prop_num, final_values, prop_info["size"])
+            prop.length_prefixed = length_prefixed
+            props = [prop]
         else:
             props = []
 
@@ -715,6 +734,7 @@ def parse_property_block(prop_list, feature, id, size):
     @return: List of resulting actions
     @rtype: C{list} of L{BaseAction}
     """
+    action7.start_skip_block()
     action6.free_parameters.save()
     action_list = []
     action_list_append = []
@@ -734,15 +754,22 @@ def parse_property_block(prop_list, feature, id, size):
     for prop in prop_list:
         new_prop_info_list = get_property_info_list(feature, prop.name)
         prop_info_list.extend(new_prop_info_list)
-        value_list_list.extend(
-            parse_property_value(prop_info, prop.value, prop.unit, size_bit) for prop_info in new_prop_info_list
-        )
+        for prop_info in new_prop_info_list:
+            value, extra_actions, extra_append_actions = parse_property_value(prop_info, prop.value, prop.unit, size_bit)
+            value_list_list.append(value)
+            action_list.extend(extra_actions)
+            action_list_append.extend(extra_append_actions)
         pos_list.extend(prop.name.pos for i in new_prop_info_list)
 
     validate_prop_info_list(prop_info_list, pos_list, feature)
 
+    have_extended_properties = False
+
     for prop_info, value_list in zip(prop_info_list, value_list_list):
         if "test_function" in prop_info and not prop_info["test_function"](*value_list):
+            continue
+        if 'mapped_property' in prop_info:
+            have_extended_properties = True
             continue
         props, extra_actions, mods, extra_append_actions = parse_property(prop_info, value_list, feature, id)
         action_list.extend(extra_actions)
@@ -761,6 +788,83 @@ def parse_property_block(prop_list, feature, id, size):
     action_list.extend(action_list_append)
 
     action6.free_parameters.restore()
+    if have_extended_properties:
+        action_list_append = None
+        act6 = None
+        action0 = None
+        offset = None
+        ext_action_list = None
+
+        def setup():
+            nonlocal action_list_append, act6, action0, offset, ext_action_list, size_bit
+            action_list_append = []
+            act6 = action6.Action6()
+            action6.free_parameters.save()
+            action0, offset = create_action0(feature, id, act6, action_list)
+            if feature == 0x07:
+                size_bit = size.value if size is not None else 0
+                action0.num_ids = house_sizes[size_bit]
+            else:
+                size_bit = None
+                action0.num_ids = 1
+
+            ext_action_list = []
+
+        def flush_to_ext_action_list():
+            nonlocal action_list_append, act6, action0, offset, ext_action_list
+            if len(act6.modifications) > 0: ext_action_list.append(act6)
+            if len(action0.prop_list) != 0:
+                ext_action_list.append(action0)
+
+            ext_action_list.extend(action_list_append)
+
+        def flush_to_action_list():
+            nonlocal action_list_append, act6, action0, offset, ext_action_list
+            if len(ext_action_list):
+                action7.skip_action_array_feature_test(ext_action_list, 4, "property_mapping feature test")
+                action_list.extend(ext_action_list)
+
+            action6.free_parameters.restore()
+
+        setup()
+
+        for prop_info, value_list in zip(prop_info_list, value_list_list):
+            if 'mapped_property' in prop_info:
+                if 'feature_test' in prop_info:
+                    flush_to_ext_action_list()
+                    flush_to_action_list()
+                    setup()
+                prop_id = grf.get_property_mapping_id(feature, prop_info['mapped_property'])
+                prop_info['num'] = prop_id
+                props, extra_actions, mods, extra_append_actions = parse_property(prop_info, value_list, feature, id, True)
+                for p in props:
+                    p.num = prop_id
+                ext_action_list.extend(extra_actions)
+                action_list_append.extend(extra_append_actions)
+                for mod in mods:
+                    act6.modify_bytes(mod[0], mod[1], mod[2] + offset)
+                for p in props:
+                    offset += p.get_size()
+                action0.prop_list.extend(props)
+                if 'feature_test' in prop_info:
+                    flush_to_ext_action_list()
+                    if len(ext_action_list):
+                        ftest = prop_info['feature_test']
+                        action7.skip_action_array_feature_test(ext_action_list, grf.get_feature_test_bit(ftest["name"], ftest["minv"], 0xFFFF), "property custom feature test")
+                    flush_to_action_list()
+                    setup()
+
+        flush_to_ext_action_list()
+        flush_to_action_list()
+
+    if feature >= 0xE0 and len(action_list) > 0:
+        action7.skip_action_array_feature_test(action_list, 6, "feature_id_mapping feature test (properties)")
+    if feature == 0x0F and isinstance(id, expression.ConstantNumeric) and id.value >= 0xFF and len(action_list) > 0:
+        action7.skip_action_array_feature_test_inverse(action_list, grf.get_feature_test_bit("more_objects_per_grf", 0, 0), "more_objects_per_grf feature test (properties)")
+    if feature == 0x14 and isinstance(id, expression.ConstantNumeric) and id.value >= 0xFF and len(action_list) > 0:
+        action7.skip_action_array_feature_test_inverse(action_list, grf.get_feature_test_bit("road_stops", 0, 6), "road_stops v7 feature test (properties)")
+
+    action7.end_skip_block()
     return action_list
 
 
@@ -1167,7 +1271,9 @@ def get_callback_flags_actions(feature, id, flags):
     if not isinstance(prop_info_list, list):
         prop_info_list = [prop_info_list]
     for prop_info in prop_info_list:
-        parsed_value = parse_property_value(prop_info, expression.ConstantNumeric(flags))
+        parsed_value, extra_actions, extra_append_actions = parse_property_value(prop_info, expression.ConstantNumeric(flags))
+        if len(extra_actions) > 0 or len(extra_append_actions) > 0:
+            raise generic.ScriptError("Unexpected extra actions", value.pos)
         if parsed_value[0].value != 0:
             act0.prop_list.append(Action0Property(prop_info["num"], parsed_value, prop_info["size"]))
 

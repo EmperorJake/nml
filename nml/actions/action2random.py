@@ -14,7 +14,7 @@ with NML; if not, write to the Free Software Foundation, Inc.,
 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA."""
 
 from nml import expression, generic, nmlop
-from nml.actions import action2, action2real, action2var, action6
+from nml.actions import action2, action2real, action2var, action6, action7
 
 
 class Action2Random(action2.Action2):
@@ -286,6 +286,7 @@ def parse_randomswitch(random_switch):
     @return: List of actions
     @rtype: C{list} of L{BaseAction}
     """
+    action7.start_skip_block()
     action_list = action2real.create_spriteset_actions(random_switch)
     feature = next(iter(random_switch.feature_set))
     type_byte, count, count_expr, start_bit, bits_available = parse_randomswitch_type(random_switch)
@@ -386,4 +387,7 @@ def parse_randomswitch(random_switch):
         action_list.append(varaction2)
 
     action6.free_parameters.restore()
+    action7.end_skip_block()
+    if feature >= 0xE0 and len(action_list) > 0:
+        action7.skip_action_array_feature_test(action_list, 6, "feature_id_mapping feature test (RandomAction 2)")
     return action_list

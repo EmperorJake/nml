@@ -55,7 +55,7 @@ def get_nml_version():
 
         version = __version__.version
     except ImportError:
-        version = "unknown"
+        version = "unknown (JGR)"
     return version
 
 

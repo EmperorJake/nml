@@ -15,7 +15,7 @@ with NML; if not, write to the Free Software Foundation, Inc.,
 
 from nml import expression, generic, global_constants
 from nml.actions import action0, action2, action2var, action3
-from nml.ast import base_statement, general
+from nml.ast import base_statement, general, grf
 
 item_feature = None
 item_id = None
@@ -48,10 +48,16 @@ class Item(base_statement.BaseStatementList):
                 "Item block requires between 1 and 4 parameters, found {:d}.".format(len(params)), self.pos
             )
         self.feature = general.parse_feature(params[0])
-        if self.feature.value in (0x08, 0x0C, 0x0E):
+        if self.feature.value == 0x0C:
             raise generic.ScriptError("Defining item blocks for this feature is not allowed.", self.pos)
+
         self.name = params[1] if len(params) >= 2 else None
         self.id = params[2] if len(params) >= 3 else None
+
+        if self.feature.value == 0x08:
+            if len(params) >= 2:
+                raise generic.ScriptError("Setting the item name or ID for this feature is not allowed.", self.pos)
+            self.id = expression.ConstantNumeric(0)
 
         if len(params) >= 4:
             if self.feature.value != 0x07:
@@ -109,6 +115,7 @@ class Item(base_statement.BaseStatementList):
         global item_feature, item_id, item_size
         item_id = self.id
         item_feature = self.feature.value
+        grf.use_feature_id(item_feature)
         item_size = self.size
         base_statement.BaseStatementList.pre_process(self)
 

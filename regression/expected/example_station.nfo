@@ -133,7 +133,7 @@
 
 // Name: @action3_3
 29 * 33 02 04 FF 89
-0C 00 \dx0000FFFF
+0C 00 \dxFFFFFFFF
 \b2
 \wx00FF \dx00000000 \dx00000000 	// @action3_2;
 \wx8000 \dx00000024 \dx00000024 	// return 0;

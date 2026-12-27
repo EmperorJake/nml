@@ -14,12 +14,13 @@ with NML; if not, write to the Free Software Foundation, Inc.,
 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA."""
 
 from nml import generic
+from nml.ast import grf
 
 from .base_expression import ConstantNumeric, Expression, Type
 
 
 class Variable(Expression):
-    def __init__(self, num, shift=None, mask=None, param=None, pos=None):
+    def __init__(self, num, shift=None, mask=None, param=None, pos=None, mapped_var7B=False):
         Expression.__init__(self, pos)
         self.num = num
         self.shift = shift if shift is not None else ConstantNumeric(0)
@@ -29,6 +30,7 @@ class Variable(Expression):
         self.div = None
         self.mod = None
         self.extra_params = []
+        self.mapped_var7B = mapped_var7B
 
     def debug_print(self, indentation):
         generic.print_dbg(indentation, "Action2 variable")
@@ -64,17 +66,19 @@ class Variable(Expression):
         mask = self.mask.reduce(id_dicts)
         param = self.param.reduce(id_dicts) if self.param is not None else None
         if (
-            num.type() != Type.INTEGER
+            (num.type() != Type.INTEGER and num.type() != Type.STRING_LITERAL)
             or shift.type() != Type.INTEGER
             or mask.type() != Type.INTEGER
             or (param is not None and param.type() != Type.INTEGER)
         ):
             raise generic.ScriptError("All parts of a variable access must be integers.", self.pos)
-        var = Variable(num, shift, mask, param, self.pos)
+        var = Variable(num, shift, mask, param, self.pos, self.mapped_var7B)
         var.add = None if self.add is None else self.add.reduce(id_dicts)
         var.div = None if self.div is None else self.div.reduce(id_dicts)
         var.mod = None if self.mod is None else self.mod.reduce(id_dicts)
         var.extra_params = [(extra_param[0], extra_param[1].reduce(id_dicts)) for extra_param in self.extra_params]
+        if self.is_mapped_variable():
+            var.feature = self.feature
         return var
 
     def supported_by_action2(self, raise_error):
@@ -89,3 +93,6 @@ class Variable(Expression):
                     raise generic.ScriptError("LOAD_TEMP is only available in switch-blocks.", self.pos)
             raise generic.ScriptError("Variable accesses are not supported outside of switch-blocks.", self.pos)
         return False
+
+    def is_mapped_variable(self):
+        return self.num.type() == Type.STRING_LITERAL

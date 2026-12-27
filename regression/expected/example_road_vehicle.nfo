@@ -228,7 +228,7 @@ FF
 
 // Name: @action3_1
 107 * 33 02 01 F8 89
-0C 00 \dx0000FFFF
+0C 00 \dxFFFFFFFF
 \b2
 \wx00FA \dx00000015 \dx00000015 	// flatbed_truck_1_capacity_switch;
 \wx00F9 \dx00000036 \dx00000036 	// @action3_0;
@@ -236,7 +236,7 @@ FF
 
 // Name: @action3_2
 108 * 43 02 01 F7 89
-0C 00 \dx0000FFFF
+0C 00 \dxFFFFFFFF
 \b3
 \wx00FF \dx00000000 \dx00000000 	// flatbed_truck_1_paper;
 \wx00FA \dx00000015 \dx00000015 	// flatbed_truck_1_capacity_switch;
@@ -245,7 +245,7 @@ FF
 
 // Name: @action3_3
 109 * 43 02 01 F6 89
-0C 00 \dx0000FFFF
+0C 00 \dxFFFFFFFF
 \b3
 \wx00FE \dx00000000 \dx00000000 	// flatbed_truck_1_steel;
 \wx00FA \dx00000015 \dx00000015 	// flatbed_truck_1_capacity_switch;
@@ -254,7 +254,7 @@ FF
 
 // Name: @action3_4
 110 * 43 02 01 F5 89
-0C 00 \dx0000FFFF
+0C 00 \dxFFFFFFFF
 \b3
 \wx00FC \dx00000000 \dx00000000 	// flatbed_truck_1_copper;
 \wx00FA \dx00000015 \dx00000015 	// flatbed_truck_1_capacity_switch;
@@ -263,7 +263,7 @@ FF
 
 // Name: @action3_5
 111 * 43 02 01 F9 89
-0C 00 \dx0000FFFF
+0C 00 \dxFFFFFFFF
 \b3
 \wx00FD \dx00000000 \dx00000000 	// flatbed_truck_1_wood;
 \wx00FA \dx00000015 \dx00000015 	// flatbed_truck_1_capacity_switch;
@@ -320,7 +320,7 @@ FF
 
 // Name: @action3_7
 117 * 33 02 01 F9 89
-0C 00 \dx0000FFFF
+0C 00 \dxFFFFFFFF
 \b2
 \wx00FA \dx00000015 \dx00000015 	// flatbed_truck_1_capacity_switch;
 \wx00F8 \dx00000036 \dx00000036 	// @action3_6;
@@ -328,7 +328,7 @@ FF
 
 // Name: @action3_8
 118 * 43 02 01 F5 89
-0C 00 \dx0000FFFF
+0C 00 \dxFFFFFFFF
 \b3
 \wx00FF \dx00000000 \dx00000000 	// flatbed_truck_1_paper;
 \wx00FA \dx00000015 \dx00000015 	// flatbed_truck_1_capacity_switch;
@@ -337,7 +337,7 @@ FF
 
 // Name: @action3_9
 119 * 43 02 01 F6 89
-0C 00 \dx0000FFFF
+0C 00 \dxFFFFFFFF
 \b3
 \wx00FE \dx00000000 \dx00000000 	// flatbed_truck_1_steel;
 \wx00FA \dx00000015 \dx00000015 	// flatbed_truck_1_capacity_switch;
@@ -346,7 +346,7 @@ FF
 
 // Name: @action3_10
 120 * 43 02 01 F7 89
-0C 00 \dx0000FFFF
+0C 00 \dxFFFFFFFF
 \b3
 \wx00FC \dx00000000 \dx00000000 	// flatbed_truck_1_copper;
 \wx00FA \dx00000015 \dx00000015 	// flatbed_truck_1_capacity_switch;
@@ -355,7 +355,7 @@ FF
 
 // Name: @action3_11
 121 * 43 02 01 F8 89
-0C 00 \dx0000FFFF
+0C 00 \dxFFFFFFFF
 \b3
 \wx00FD \dx00000000 \dx00000000 	// flatbed_truck_1_wood;
 \wx00FA \dx00000015 \dx00000015 	// flatbed_truck_1_capacity_switch;
@@ -412,7 +412,7 @@ FF
 
 // Name: @action3_13
 127 * 33 02 01 F8 89
-0C 00 \dx0000FFFF
+0C 00 \dxFFFFFFFF
 \b2
 \wx00FA \dx00000015 \dx00000015 	// flatbed_truck_1_capacity_switch;
 \wx00F9 \dx00000036 \dx00000036 	// @action3_12;
@@ -420,7 +420,7 @@ FF
 
 // Name: @action3_14
 128 * 43 02 01 F7 89
-0C 00 \dx0000FFFF
+0C 00 \dxFFFFFFFF
 \b3
 \wx00FF \dx00000000 \dx00000000 	// flatbed_truck_1_paper;
 \wx00FA \dx00000015 \dx00000015 	// flatbed_truck_1_capacity_switch;
@@ -429,7 +429,7 @@ FF
 
 // Name: @action3_15
 129 * 43 02 01 F6 89
-0C 00 \dx0000FFFF
+0C 00 \dxFFFFFFFF
 \b3
 \wx00FE \dx00000000 \dx00000000 	// flatbed_truck_1_steel;
 \wx00FA \dx00000015 \dx00000015 	// flatbed_truck_1_capacity_switch;
@@ -438,7 +438,7 @@ FF
 
 // Name: @action3_16
 130 * 43 02 01 F5 89
-0C 00 \dx0000FFFF
+0C 00 \dxFFFFFFFF
 \b3
 \wx00FC \dx00000000 \dx00000000 	// flatbed_truck_1_copper;
 \wx00FA \dx00000015 \dx00000015 	// flatbed_truck_1_capacity_switch;
@@ -447,7 +447,7 @@ FF
 
 // Name: @action3_17
 131 * 43 02 01 F9 89
-0C 00 \dx0000FFFF
+0C 00 \dxFFFFFFFF
 \b3
 \wx00FD \dx00000000 \dx00000000 	// flatbed_truck_1_wood;
 \wx00FA \dx00000015 \dx00000015 	// flatbed_truck_1_capacity_switch;
@@ -504,7 +504,7 @@ FF
 
 // Name: @action3_19
 137 * 33 02 01 F9 89
-0C 00 \dx0000FFFF
+0C 00 \dxFFFFFFFF
 \b2
 \wx00FA \dx00000015 \dx00000015 	// flatbed_truck_1_capacity_switch;
 \wx00F8 \dx00000036 \dx00000036 	// @action3_18;
@@ -512,7 +512,7 @@ FF
 
 // Name: @action3_20
 138 * 43 02 01 FF 89
-0C 00 \dx0000FFFF
+0C 00 \dxFFFFFFFF
 \b3
 \wx00FF \dx00000000 \dx00000000 	// flatbed_truck_1_paper;
 \wx00FA \dx00000015 \dx00000015 	// flatbed_truck_1_capacity_switch;
@@ -521,7 +521,7 @@ FF
 
 // Name: @action3_21
 139 * 43 02 01 FE 89
-0C 00 \dx0000FFFF
+0C 00 \dxFFFFFFFF
 \b3
 \wx00FE \dx00000000 \dx00000000 	// flatbed_truck_1_steel;
 \wx00FA \dx00000015 \dx00000015 	// flatbed_truck_1_capacity_switch;
@@ -530,7 +530,7 @@ FF
 
 // Name: @action3_22
 140 * 43 02 01 FC 89
-0C 00 \dx0000FFFF
+0C 00 \dxFFFFFFFF
 \b3
 \wx00FC \dx00000000 \dx00000000 	// flatbed_truck_1_copper;
 \wx00FA \dx00000015 \dx00000015 	// flatbed_truck_1_capacity_switch;
@@ -539,7 +539,7 @@ FF
 
 // Name: @action3_23
 141 * 43 02 01 FB 89
-0C 00 \dx0000FFFF
+0C 00 \dxFFFFFFFF
 \b3
 \wx00FD \dx00000000 \dx00000000 	// flatbed_truck_1_wood;
 \wx00FA \dx00000015 \dx00000015 	// flatbed_truck_1_capacity_switch;

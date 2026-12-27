@@ -95,18 +95,23 @@ class Action2(base_action.BaseAction):
         # 0xFF: Used for some house variables
         # 0x100 - 0x10F: Special meaning (used for some CB results)
         self.tmp_locations = list(range(0x80, 0x80 + total_tmp_locations))
+        self.copy_id_from = None
 
     def prepare_output(self, sprite_num):
-        assert self.num_refs != 0, "Action 2 is not referenced"
+        if self.copy_id_from is None:
+            assert self.num_refs != 0, "Action 2 is not referenced"
         free_references(self)
 
         global spritegroup_stats
 
         try:
-            self.id = free_action2_ids.pop()
-            num_used = total_action2_ids - len(free_action2_ids)
-            if num_used > spritegroup_stats[0]:
-                spritegroup_stats = (num_used, self.pos)
+            if self.copy_id_from is not None:
+                self.id = self.copy_id_from.id
+            else:
+                self.id = free_action2_ids.pop()
+                num_used = total_action2_ids - len(free_action2_ids)
+                if num_used > spritegroup_stats[0]:
+                    spritegroup_stats = (num_used, self.pos)
         except IndexError:
             raise generic.ScriptError(
                 "Unable to allocate ID for [random]switch, sprite set/layout/group or produce-block."
@@ -215,9 +220,9 @@ def free_references(source_action):
             free_action2_ids.append(act2.id)
 
 
-# Features using sprite groups directly: vehicles, stations, canals, cargos, railtypes, airports, roadtypes, tramtypes,
-# badges
-features_sprite_group = [0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x0B, 0x0D, 0x10, 0x12, 0x13, 0x15]
+# Features using sprite groups directly: vehicles, stations, canals, cargos, signals, railtypes, airports, roadtypes, tramtypes,
+# badges, new landscape
+features_sprite_group = [0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x0B, 0x0D, 0x0E, 0x10, 0x12, 0x13, 0x15, 0xE1]
 # Features using sprite layouts: houses, industry tiles, objects, airport tiles, and road stops
 features_sprite_layout = [0x07, 0x09, 0x0F, 0x11, 0x14]
 # All features that need sprite sets

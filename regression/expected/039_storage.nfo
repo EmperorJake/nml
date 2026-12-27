@@ -21,7 +21,7 @@
 
 // Name: @CB_FAILED0A
 4 * 23 02 0A FF 89
-0C 00 \dx0000FFFF
+0C 00 \dxFFFFFFFF
 \b1
 \wx8000 \dx00000000 \dx00000000 	// graphics callback -> return 0
 \wx00FF // Non-graphics callback, return graphics result
@@ -61,7 +61,7 @@
 
 // Name: @action3_0
 9 * 23 02 0A FF 89
-0C 00 \dx0000FFFF
+0C 00 \dxFFFFFFFF
 \b1
 \wx00FE \dx00000035 \dx00000035 	// switch_storage1;
 \wx00FF // @CB_FAILED0A;

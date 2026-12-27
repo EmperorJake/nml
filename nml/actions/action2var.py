@@ -14,8 +14,8 @@ with NML; if not, write to the Free Software Foundation, Inc.,
 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA."""
 
 from nml import expression, generic, global_constants, nmlop
-from nml.actions import action2, action2real, action2var_variables, action4, action6, actionD
-from nml.ast import general, switch, spriteblock
+from nml.actions import action2, action2real, action2var_variables, action4, action6, action7, actionD
+from nml.ast import general, grf, switch, spriteblock
 
 
 class Action2Var(action2.Action2):
@@ -29,7 +29,7 @@ class Action2Var(action2.Action2):
                      object or related object). 0x89 (own object, double word)
                      and 0x8A (related object, double word) and the only
                      supported values.
-    @type type_byte: C{int}
+    @type type_byte: C{int} or C{list} of C{int}
 
     @ivar ranges: List of return value ranges. Each range contains a minimum and
                   a maximum value and a return value. The list is checked in order,
@@ -42,7 +42,7 @@ class Action2Var(action2.Action2):
 
     def __init__(self, feature, name, pos, type_byte, param_registers=None):
         action2.Action2.__init__(self, feature, name, pos)
-        self.type_byte = type_byte
+        self.type_bytes = type_byte if isinstance(type_byte, list) else [type_byte]
         self.ranges = []
         self.param_registers = param_registers or []
 
@@ -90,7 +90,7 @@ class Action2Var(action2.Action2):
     def write(self, file):
         # type_byte, num_ranges, default_result = 4
         # 2 bytes for the result, 8 bytes for the min/max range.
-        size = 4 + (2 + 8) * len(self.ranges)
+        size = 3 + len(self.type_bytes) + (2 + 8) * len(self.ranges)
         for var in self.var_list:
             if isinstance(var, nmlop.Operator):
                 size += 1
@@ -99,7 +99,8 @@ class Action2Var(action2.Action2):
 
         regs = ["{} : register {:X}".format(reg.name, reg.register) for reg in self.param_registers]
         self.write_sprite_start(file, size, regs)
-        file.print_bytex(self.type_byte)
+        for t in self.type_bytes:
+            file.print_bytex(t)
         file.newline()
         for var in self.var_list:
             if isinstance(var, nmlop.Operator):
@@ -513,7 +514,7 @@ class Varaction2Parser:
         @param expr:
         @type  expr: L{expression.Variable}
         """
-        if not isinstance(expr.num, expression.ConstantNumeric):
+        if not isinstance(expr.num, expression.ConstantNumeric) and not isinstance(expr.num, expression.StringLiteral):
             raise generic.ScriptError("Variable number must be a constant number", expr.pos)
         if not (expr.param is None or isinstance(expr.param, expression.ConstantNumeric)):
             raise generic.ScriptError("Variable parameter must be a constant number", expr.pos)
@@ -552,9 +553,20 @@ class Varaction2Parser:
         else:
             offset = 3
             param = expr.param.value
-        mask = self.parse_expr_to_constant(expr.mask, offset)
 
-        var = VarAction2Var(expr.num.value, expr.shift.value, mask, param)
+        if expr.is_mapped_variable():
+            if not isinstance(expr.mask, expression.ConstantNumeric):
+                raise generic.ScriptError("cannot handle non-constant mask with mapped variable", expr.pos)
+            var_id = grf.get_variable_mapping_id(expr.feature, expr.num.value, expr.shift.value, expr.mask.value, param)
+            if expr.mapped_var7B:
+                var = VarAction2Var(0x7B, 0, var_id, 0x11)
+                offset = 3
+            else:
+                var = VarAction2Var(0x11, 0, var_id, None)
+                offset = 2
+        else:
+            mask = self.parse_expr_to_constant(expr.mask, offset)
+            var = VarAction2Var(expr.num.value, expr.shift.value, mask, param)
 
         if expr.add is not None:
             var.add = self.parse_expr_to_constant(expr.add, offset + 4)
@@ -757,13 +769,23 @@ def parse_var(name, info, pos):
             pos,
         )
     param = expression.ConstantNumeric(info["param"]) if "param" in info else None
+
+    if "mapped_variable" in info:
+        var_id = expression.StringLiteral(info["mapped_variable"], None)
+    else:
+        var_id = expression.ConstantNumeric(info["var"])
+
     res = expression.Variable(
-        expression.ConstantNumeric(info["var"]),
+        var_id,
         expression.ConstantNumeric(info["start"]),
         expression.ConstantNumeric((1 << info["size"]) - 1),
         param,
         pos,
     )
+    if "mapped_variable" in info:
+        res.feature = info["feature"]
+        grf.use_feature_id(res.feature)
+
     if "value_function" in info:
         return info["value_function"](res, info)
     return res
@@ -777,7 +799,36 @@ def parse_60x_var(name, args, pos, info):
         # Default function to extract parameters
         param, extra_params = action2var_variables.default_60xvar(name, args, pos, info)
 
-    if isinstance(param, expression.ConstantNumeric) and (0 <= param.value <= 255):
+    if "mapped_variable" in info:
+        if isinstance(param, expression.ConstantNumeric):
+            res = expression.Variable(
+                expression.StringLiteral(info["mapped_variable"], None),
+                expression.ConstantNumeric(info["start"]),
+                expression.ConstantNumeric((1 << info["size"]) - 1),
+                param,
+                pos,
+            )
+            res.feature = info["feature"]
+            grf.use_feature_id(res.feature)
+
+            res.extra_params.extend(extra_params)
+        else:
+            # Make use of var 7B to pass non-constant parameters
+            var = expression.Variable(
+                expression.StringLiteral(info["mapped_variable"], None),
+                expression.ConstantNumeric(info["start"]),
+                expression.ConstantNumeric((1 << info["size"]) - 1),
+                None,
+                pos,
+                True
+            )
+            var.feature = info["feature"]
+            grf.use_feature_id(var.feature)
+
+            var.extra_params.extend(extra_params)
+            # Set the param in the accumulator beforehand
+            res = nmlop.VAL2(param, var, pos)
+    elif isinstance(param, expression.ConstantNumeric) and (0 <= param.value <= 255):
         res = expression.Variable(
             expression.ConstantNumeric(info["var"]),
             expression.ConstantNumeric(info["start"]),
@@ -968,7 +1019,7 @@ def get_failed_cb_result(feature, action_list, parent_action, pos):
         # Create varaction2, to choose between returning graphics and 0, depending on CB
         varact2parser = Varaction2Parser(feature)
         varact2parser.parse_expr(
-            expression.Variable(expression.ConstantNumeric(0x0C), mask=expression.ConstantNumeric(0xFFFF))
+            expression.Variable(expression.ConstantNumeric(0x0C), mask=expression.ConstantNumeric(0xFFFFFFFF))
         )
 
         varaction2 = Action2Var(feature, "@CB_FAILED{:02X}".format(feature), pos, 0x89)
@@ -1177,6 +1228,7 @@ def reduce_varaction2_expr(expr, var_scope, extra_dicts=None):
 
 
 def parse_varaction2(switch_block):
+    action7.start_skip_block()
     global return_action_id
     return_action_id = 0
 
@@ -1197,6 +1249,8 @@ def parse_varaction2(switch_block):
     expr = reduce_varaction2_expr(switch_block.expr, var_scope)
 
     offset = 4  # first var
+    if isinstance(switch_block.var_range, list):
+        offset = 3 + len(switch_block.var_range)
 
     parser = Varaction2Parser(feature, switch_block.var_range)
     parser.parse_expr(expr)
@@ -1318,4 +1372,43 @@ def parse_varaction2(switch_block):
     switch_block.set_action2(varaction2, feature)
 
     action6.free_parameters.restore()
+
+    if len(varaction2.type_bytes) > 1:
+        bit = grf.get_feature_test_bit("more_varaction2_types", 1, 0xFFFF, True)
+        action7.skip_action_array_feature_test(action_list, bit, "more_varaction2_types test (VarAction 2)")
+
+        fallback_action_list = []
+        fallback_varaction2 = Action2Var(
+            feature,
+            switch_block.name.value + " (fallback)",
+            switch_block.pos,
+            0x89,
+            {},
+        )
+        fallback_varaction2.copy_id_from = varaction2
+
+        varact2parser = Varaction2Parser(varaction2.feature)
+        varact2parser.parse_expr(
+            expression.Variable(expression.ConstantNumeric(0x1A), mask=expression.ConstantNumeric(0))
+        )
+        fallback_varaction2.var_list = varact2parser.var_list
+
+        fallback_varaction2.ranges.append(
+            VarAction2Range(
+                expression.ConstantNumeric(1),
+                expression.ConstantNumeric(0),
+                expression.ConstantNumeric(0),
+                "Bogus range to avoid nvar == 0",
+            )
+        )
+        fallback_varaction2.default_result = get_failed_cb_result(varaction2.feature, fallback_action_list, fallback_varaction2, switch_block.pos)
+        fallback_varaction2.default_comment = "Fallback callback failure"
+        fallback_action_list.append(fallback_varaction2)
+
+        action7.skip_action_array_feature_test_inverse(fallback_action_list, bit, "more_varaction2_types test (VarAction 2) (fallback)")
+        action_list.extend(fallback_action_list)
+
+    if feature >= 0xE0 and len(action_list) > 0:
+        action7.skip_action_array_feature_test(action_list, 6, "feature_id_mapping feature test (VarAction 2)")
+    action7.end_skip_block()
     return action_list

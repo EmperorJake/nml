@@ -16,6 +16,7 @@ with NML; if not, write to the Free Software Foundation, Inc.,
 import itertools
 
 from nml import generic, grfstrings, nmlop, global_constants
+from nml.actions import action4
 from nml.expression import (
     AcceptCargo,
     Array,
@@ -24,6 +25,7 @@ from nml.expression import (
     ConstantNumeric,
     Identifier,
     ProduceCargo,
+    String,
     StringLiteral,
     parse_string_to_dword,
 )
@@ -74,6 +76,7 @@ class Action0Property(BaseAction0Property):
         self.num = num
         self.values = value if isinstance(value, list) else [value]
         self.size = size
+        self.length_prefixed = False
 
         # Make sure the value fits in the size.
         # Strings have their own check in parse_property
@@ -88,11 +91,14 @@ class Action0Property(BaseAction0Property):
     def write(self, file):
         file.print_bytex(self.num)
         for val in self.values:
+            if self.length_prefixed: file.print_bytex(self.size)
             val.write(file, self.size)
         file.newline()
 
     def get_size(self):
-        return self.size * len(self.values) + 1
+        size = self.size
+        if self.length_prefixed: size = size + 1
+        return size * len(self.values) + 1
 
 
 # @var properties: A mapping of features to properties. This is a list
@@ -170,7 +176,7 @@ class Action0Property(BaseAction0Property):
 #
 # 'required' (value doesn't matter) if the property is required for the item to be valid.
 
-properties = 0x16 * [None]
+properties = {}
 
 #
 # Some helper functions that are used for multiple features
@@ -1131,7 +1137,26 @@ properties[0x07] = {
 }
 # fmt: on
 
-# Feature 0x08 (General Vars) is implemented elsewhere (e.g. basecost, snowline)
+# Feature 0x08 (General Vars) is implemented elsewhere (e.g. basecost, snowline), except for extended properties
+
+def extra_station_name_value(value):
+    if not isinstance(value, Array) or len(value.values) != 2:
+        raise generic.ScriptError("Extra station name must be an array with exactly two values", value.pos)
+    if not isinstance(value.values[0], String):
+        raise generic.ScriptError("Extra station name first value must be a string", value.pos)
+
+    stringid, string_actions = action4.get_string_action4s(0x08, 0xDC, value.values[0])
+
+    return (nmlop.OR(nmlop.SHIFT_LEFT(value.values[1], 16), ConstantNumeric(stringid)).reduce(), [], string_actions)
+
+# fmt: off
+properties[0x08] = {
+    "lighthouse_generate_amount":  {"size": 1, "mapped_property": "global_lighthouse_generate_amount"},
+    "transmitter_generate_amount": {"size": 1, "mapped_property": "global_transmitter_generate_amount"},
+    "extra_station_name":          {"size": 4, "mapped_property": "global_extra_station_names", "value_function_ex": extra_station_name_value},
+    "extra_station_names_probability": {"size": 1, "mapped_property": "global_extra_station_names_probability"},
+}
+# fmt: on
 
 #
 # Feature 0x09 (Industry Tiles)
@@ -1530,7 +1555,32 @@ properties[0x0D] = {
 }
 # fmt: on
 
-# Feature 0x0E (Signals) doesn't currently have any action0
+#
+# Feature 0x0E (Signals)
+#
+
+# fmt: off
+properties[0x0E] = {
+    "enable_programmable_pre_signals": {"size": 1, "mapped_property": "signals_enable_programmable_signals"},
+    "enable_no_entry_signals":         {"size": 1, "mapped_property": "signals_enable_no_entry_signals"},
+    "enable_restricted_signals":       {"size": 1, "mapped_property": "signals_enable_restricted_signals"},
+    "enable_signal_recolour":          {"size": 1, "mapped_property": "signals_enable_signal_recolour"},
+    "extra_aspects":                   {"size": 1, "mapped_property": "signals_extra_aspects"},
+    "no_default_style":                {"size": 1, "mapped_property": "signals_no_default_style"},
+    "define_style":                    {"size": 1, "mapped_property": "signals_define_style"},
+    "style_name":                      {"size": 2, "mapped_property": "signals_style_name", "string": 0xDC},
+    "style_no_aspect_increase":        {"size": 1, "mapped_property": "signals_style_no_aspect_increase"},
+    "style_always_reserve_through":    {"size": 1, "mapped_property": "signals_style_always_reserve_through"},
+    "style_lookahead_extra_aspects":   {"size": 1, "mapped_property": "signals_style_lookahead_extra_aspects"},
+    "style_lookahead_single_signal_only": {"size": 1, "mapped_property": "signals_style_lookahead_single_signal_only"},
+    "style_semaphore_enabled":         {"size": 4, "mapped_property": "signals_style_semaphore_enabled"},
+    "style_electric_enabled":          {"size": 4, "mapped_property": "signals_style_electric_enabled"},
+    "style_opposite_side":             {"size": 1, "mapped_property": "signals_style_opposite_side"},
+    "style_both_sides":                {"size": 1, "mapped_property": "signals_style_both_sides"},
+    "style_combined_normal_shunt":     {"size": 1, "mapped_property": "signals_style_combined_normal_shunt"},
+    "style_realistic_braking_only":    {"size": 1, "mapped_property": "signals_style_realistic_braking_only"},
+}
+# fmt: on
 
 #
 # Feature 0x0F (Objects)
@@ -1546,6 +1596,22 @@ def object_size(value):
         raise generic.ScriptError("The size of an object must be at least 1x1 and at most 15x15 tiles", value.pos)
     return [Action0Property(0x0C, ConstantNumeric(sizey.value << 4 | sizex.value), 1)]
 
+def edge_foundation_mode_value(value):
+    """
+    Convert edge foundation mode array of four elements to an edge foundation mode property.
+
+    @param value: Array of edge foundation modes (1 per view).
+    @type  value: C{Array}
+
+    @return: Value to use for the property.
+    @rtype:  L{Expression}
+    """
+    if not isinstance(value, Array) or len(value.values) != 4:
+        raise generic.ScriptError("edge_foundation_mode must be an array with exactly 4 constant values", value.pos)
+    result = 0
+    for i in range(0, 4):
+        result = result | (value.values[i].reduce_constant().value << (i * 8))
+    return ConstantNumeric(result)
 
 # fmt: off
 properties[0x0F] = {
@@ -1568,6 +1634,11 @@ properties[0x0F] = {
     "num_views":              {"size": 1, "num": 0x17},
     "count_per_map256":       {"size": 1, "num": 0x18},
     "badges":                 {"custom_function": lambda value: badge_list(0x19, value)},
+    "use_land_ground":        {"size": 1, "mapped_property": "object_use_land_ground"},
+    "edge_foundation_mode":   {"size": 4, "mapped_property": "object_edge_foundation_mode", "value_function": edge_foundation_mode_value},
+    "flood_resistant":        {"size": 1, "mapped_property": "object_flood_resistant"},
+    "map_tile_type":          {"size": 1, "mapped_property": "object_viewport_map_tile_type"},
+    "map_tile_subtype":       {"size": 2, "mapped_property": "object_viewport_map_tile_subtype"},
 }
 # fmt: on
 
@@ -1639,6 +1710,12 @@ properties[0x10] = {
     "requires_railtype_list":    {"custom_function": lambda x: label_list(x, 0x18, "Railtype")},
     "introduces_railtype_list":  {"custom_function": lambda x: label_list(x, 0x19, "Railtype")},
     "alternative_railtype_list": {"custom_function": lambda x: label_list(x, 0x1D, "Railtype")},
+    "enable_programmable_pre_signals": {"size": 1, "mapped_property": "railtype_enable_programmable_signals"},
+    "enable_no_entry_signals":         {"size": 1, "mapped_property": "railtype_enable_no_entry_signals"},
+    "enable_restricted_signals":       {"size": 1, "mapped_property": "railtype_enable_restricted_signals"},
+    "disable_realistic_braking":       {"size": 1, "mapped_property": "railtype_disable_realistic_braking"},
+    "enable_signal_recolour":          {"size": 1, "mapped_property": "railtype_enable_signal_recolour"},
+    "extra_aspects":                   {"size": 1, "mapped_property": "railtype_extra_aspects"},
 }
 
 #
@@ -1674,6 +1751,8 @@ properties[0x12] = {
     "requires_roadtype_list":    {"custom_function": lambda x: label_list(x, 0x18, "Roadtype")},
     "introduces_roadtype_list":  {"custom_function": lambda x: label_list(x, 0x19, "Roadtype")},
     "alternative_roadtype_list": {"custom_function": lambda x: label_list(x, 0x1D, "Roadtype")},
+    "roadtype_extra_flags"     : {"size": 1, "mapped_property": "roadtype_extra_flags"},
+    "roadtype_collision_mode"  : {"size": 1, "mapped_property": "roadtype_collision_mode"},
 }
 
 #
@@ -1694,38 +1773,42 @@ properties[0x13] = {
     "requires_tramtype_list":    {"custom_function": lambda x: label_list(x, 0x18, "Tramtype")},
     "introduces_tramtype_list":  {"custom_function": lambda x: label_list(x, 0x19, "Tramtype")},
     "alternative_tramtype_list": {"custom_function": lambda x: label_list(x, 0x1D, "Tramtype")},
+    "tramtype_extra_flags"     : {"size": 1, "mapped_property": "roadtype_extra_flags"},
+    "tramtype_collision_mode"  : {"size": 1, "mapped_property": "roadtype_collision_mode"},
 }
 
 #
 # Feature 0x14 (Road stops)
 #
 
-
 class ByteSequenceProp(BaseAction0Property):
-    def __init__(self, prop_num, items, description, pos):
-        self.prop_num = prop_num
+    def __init__(self, prop_num, items, length_prefixed):
+        # Note the property field must be 'num' for 'mapped_property' fixup
+        self.num = prop_num
         self.items = items
-        self.description = description
-        self.pos = pos
+        self.length_prefixed = length_prefixed
 
     def write(self, file):
-        file.print_bytex(self.prop_num)
+        file.print_bytex(self.num)
+        if self.length_prefixed:
+            file.print_bytex(len(self.items))
         for item in self.items:
             val = item.reduce_constant().value
             if val > 0xFF or val < 0:
-                raise generic.ScriptError(self.description + " items must be bytes", self.pos)
+                raise generic.ScriptError(description + " list items must be bytes", value.pos)
             file.print_byte(val)
         file.newline()
 
     def get_size(self):
-        return 1 + len(self.items)
+        size = 1 + len(self.items)
+        if self.length_prefixed: size = size + 1
+        return size
 
 
-def byte_sequence_list(value, prop_num, description, expected_count):
+def byte_sequence_list(value, prop_num, description, expected_count, length_prefixed = False):
     if not isinstance(value, Array) or len(value.values) != expected_count:
-        raise generic.ScriptError(description + " must be an array of " + str(expected_count) + " bytes", value.pos)
-    return [ByteSequenceProp(prop_num, value.values, description, value.pos)]
-
+        raise generic.ScriptError(description + " list must be an array of " + str(expected_count) + " bytes", value.pos)
+    return [ByteSequenceProp(prop_num, value.values, length_prefixed)]
 
 properties[0x14] = {
     'class':                     {'size': 4, 'num': 0x08, "first": None, "string_literal": 4},
@@ -1743,6 +1826,10 @@ properties[0x14] = {
     "blocked_pillars":           {"custom_function": lambda x: station_tile_list(x, 0x14, "Station blocked pillar")},
     "cost_multipliers":          {"custom_function": lambda x: byte_sequence_list(x, 0x15, "Cost multipliers", 2)},
     "badges":                    {"custom_function": lambda value: badge_list(0x16, value)},
+
+    "minimum_bridge_height":     {"custom_function": lambda x: byte_sequence_list(x, -1, "Minimum bridge heights", 6, True), "mapped_property": "roadstop_min_bridge_height"},
+    "disallowed_bridge_pillars": {"custom_function": lambda x: byte_sequence_list(x, -1, "Disallowed bridge pillars", 6, True), "mapped_property": "roadstop_disallowed_bridge_pillars"},
+    "height":                    {"size": 1, "mapped_property": "roadstop_height", "feature_test": {"name": "road_stops", "minv": 6}},
 }
 
 #
@@ -1754,3 +1841,14 @@ properties[0x15] = {
     'flags':                     {'size': 4, 'num': 0x09},
     'name':                      {'num': -1, 'string': None},
 }
+
+#
+# Feature new_landscape (E1 is internal feature ID)
+#
+
+# fmt: off
+properties[0xE1] = {
+    "enable_recolour":                 {"size": 1, "mapped_property": "newlandscape_enable_recolour"},
+    "enable_draw_snowy_rocks":         {"size": 1, "mapped_property": "newlandscape_enable_draw_snowy_rocks"},
+}
+# fmt: on

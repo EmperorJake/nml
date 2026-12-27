@@ -42,7 +42,7 @@
 
 // Name: @CB_FAILED0A
 7 * 23 02 0A FC 89
-0C 00 \dx0000FFFF
+0C 00 \dxFFFFFFFF
 \b1
 \wx8000 \dx00000000 \dx00000000 	// graphics callback -> return 0
 \wx00FC // Non-graphics callback, return graphics result
@@ -153,7 +153,7 @@ B3 20 \dx00000003
 
 // Name: @action3_0
 15 * 43 02 0A FC 89
-0C 00 \dx0000FFFF
+0C 00 \dxFFFFFFFF
 \b3
 \wx00FA \dx0000003B \dx0000003B 	// caller2;
 \wx00FE \dx0000014A \dx0000014A 	// @return_action_0;

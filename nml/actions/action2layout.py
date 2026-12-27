@@ -14,7 +14,7 @@ with NML; if not, write to the Free Software Foundation, Inc.,
 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA."""
 
 from nml import expression, generic, nmlop
-from nml.actions import action0, action1, action2, action2real, action2var, action6, actionD, real_sprite
+from nml.actions import action0, action1, action2, action2real, action2var, action6, action7, actionD, real_sprite
 from nml.ast import general, spriteblock
 
 
@@ -539,6 +539,8 @@ def get_layout_action2s(spritelayout, feature):
             "Sprite layouts are not supported for feature '{}'.".format(general.feature_name(feature))
         )
 
+    action7.start_skip_block()
+
     # Allocate registers
     param_map = {}
     param_registers = []
@@ -607,6 +609,9 @@ def get_layout_action2s(spritelayout, feature):
         spritelayout.set_action2(layout_action, feature)
 
     action6.free_parameters.restore()
+    if feature >= 0xE0 and len(actions) > 0:
+        action7.skip_action_array_feature_test(actions, 6, "feature_id_mapping feature test (layout Action 2)")
+    action7.end_skip_block()
     return actions
 
 

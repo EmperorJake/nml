@@ -1197,6 +1197,71 @@ constant_numbers = {
     "TTD_STR_ERROR_FOREST_CAN_ONLY_BE_PLANTED"              : 0x4831,
     "TTD_STR_ERROR_CAN_ONLY_BE_POSITIONED"                  : 0x483B,
 
+    #extended property values
+
+    #road type extra flags
+    "ROADTYPE_EXTRA_FLAG_NO_SCRIPT_BUILD" : 0,
+    "ROADTYPE_EXTRA_FLAG_NO_TOWN_MODIFY"  : 1,
+    "ROADTYPE_EXTRA_FLAG_NO_TUNNELS"      : 2,
+    "ROADTYPE_EXTRA_FLAG_NO_TRAIN_COLLISION" : 3,
+
+    "ROADTYPE_COLLISION_MODE_NORMAL"      : 0,
+    "ROADTYPE_COLLISION_MODE_NONE"        : 1,
+    "ROADTYPE_COLLISION_MODE_ELEVATED"    : 2,
+
+    #tram type extra flags
+    "TRAMTYPE_EXTRA_FLAG_NO_SCRIPT_BUILD" : 0,
+    "TRAMTYPE_EXTRA_FLAG_NO_TOWN_MODIFY"  : 1,
+    "TRAMTYPE_EXTRA_FLAG_NO_TUNNELS"      : 2,
+    "TRAMTYPE_EXTRA_FLAG_NO_TRAIN_COLLISION" : 3,
+
+    "TRAMTYPE_COLLISION_MODE_NORMAL"      : 0,
+    "TRAMTYPE_COLLISION_MODE_NONE"        : 1,
+    "TRAMTYPE_COLLISION_MODE_ELEVATED"    : 2,
+
+    "DIAGDIR_NE"                          : 0,    # Northeast, upper right on your monitor
+    "DIAGDIR_SE"                          : 1,    # Southeast
+    "DIAGDIR_SW"                          : 2,    # Southwest
+    "DIAGDIR_NW"                          : 3,    # Northwest
+
+    "ROADBIT_NW"                          : 0,    # Northwest, upper left on your monitor
+    "ROADBIT_SW"                          : 1,    # Southwest
+    "ROADBIT_SE"                          : 2,    # Southeast
+    "ROADBIT_NE"                          : 3,    # Northeast
+
+    "OBJECT_EF_FLAG_ADJUST_Z"             : 0x4,
+    "OBJECT_EF_FLAG_FOUNDATION_LOWER"     : 0x8,
+    "OBJECT_EF_FLAG_INCLINE_FOUNDATION"   : 0x10,
+
+    "OBJECT_VIEWPORT_MAP_TILE_TYPE_DEFAULT"     :  0,
+    "OBJECT_VIEWPORT_MAP_TILE_TYPE_CLEAR"       :  1,
+    "OBJECT_VIEWPORT_MAP_TILE_TYPE_GRASS"       :  2,
+    "OBJECT_VIEWPORT_MAP_TILE_TYPE_ROUGH"       :  3,
+    "OBJECT_VIEWPORT_MAP_TILE_TYPE_ROCKS"       :  4,
+    "OBJECT_VIEWPORT_MAP_TILE_TYPE_FIELDS"      :  5,
+    "OBJECT_VIEWPORT_MAP_TILE_TYPE_SNOW"        :  6,
+    "OBJECT_VIEWPORT_MAP_TILE_TYPE_DESERT"      :  7,
+    "OBJECT_VIEWPORT_MAP_TILE_TYPE_TREES"       :  8,
+    "OBJECT_VIEWPORT_MAP_TILE_TYPE_HOUSE"       :  9,
+    "OBJECT_VIEWPORT_MAP_TILE_TYPE_WATER"       : 10,
+
+    "OBJECT_VIEWPORT_MAP_TILE_TYPE_TREE_GROUND_GRASS"       : 0,
+    "OBJECT_VIEWPORT_MAP_TILE_TYPE_TREE_GROUND_ROUGH"       : 1,
+    "OBJECT_VIEWPORT_MAP_TILE_TYPE_TREE_GROUND_SNOW_DESERT" : 2,
+    "OBJECT_VIEWPORT_MAP_TILE_TYPE_TREE_GROUND_SHORE"       : 3,
+    "OBJECT_VIEWPORT_MAP_TILE_TYPE_TREE_GROUND_ROUGH_SNOW"  : 4,
+
+    "EXTRA_STATION_NAME_FLAG_RAIL"              : 0,
+    "EXTRA_STATION_NAME_FLAG_ROAD"              : 1,
+    "EXTRA_STATION_NAME_FLAG_AIRPORT"           : 2,
+    "EXTRA_STATION_NAME_FLAG_OIL_RIG"           : 3,
+    "EXTRA_STATION_NAME_FLAG_DOCK"              : 4,
+    "EXTRA_STATION_NAME_FLAG_HELIPORT"          : 5,
+    "EXTRA_STATION_NAME_FLAG_TOWN_CENTRE_ONLY"  : 8,
+    "EXTRA_STATION_NAME_FLAG_NOT_TOWN_CENTRE"   : 9,
+    "EXTRA_STATION_NAME_FLAG_NEAR_WATER_ONLY"   : 10,
+    "EXTRA_STATION_NAME_FLAG_NOT_NEAR_WATER"    : 11,
+
     # Road stops
     "RST_AVAILABILITY_TYPE_PASSENGER"           : 0,
     "RST_AVAILABILITY_TYPE_FREIGHT"             : 1,
@@ -1211,11 +1276,13 @@ constant_numbers = {
     "RST_DRAW_FLAG_WAYPOINT_GROUND"             : 2,
 
     "RST_GENERAL_FLAG_RANDOM_ANIMATION"         : 0,
+    "RST_GENERAL_FLAG_NO_ONE_WAY_OVERLAY"       : 1,
     "RST_GENERAL_FLAG_NO_CATENARY"              : 2,
     "RST_GENERAL_FLAG_DRIVE_THROUGH_ONLY"       : 3,
     "RST_GENERAL_FLAG_NO_AUTO_ROAD_CONNECTION"  : 4,
     "RST_GENERAL_FLAG_BUILD_MENU_ROAD_ONLY"     : 5,
     "RST_GENERAL_FLAG_BUILD_MENU_TRAM_ONLY"     : 6,
+    "RST_GENERAL_FLAG_BUILD_MENU_DRAW_DISABLED_VIEWS" : 7,
     "RST_GENERAL_FLAG_DRAW_MODE_REGISTER"       : 8,
 
     "RST_VIEW_BAY_NE"                           : 0,
@@ -1224,6 +1291,54 @@ constant_numbers = {
     "RST_VIEW_BAY_NW"                           : 3,
     "RST_VIEW_DRIVE_THROUGH_X"                  : 4,
     "RST_VIEW_DRIVE_THROUGH_Y"                  : 5,
+
+    "RST_BRIDGE_PILLAR_FLAG_CORNER_W"           : 0,
+    "RST_BRIDGE_PILLAR_FLAG_CORNER_S"           : 1,
+    "RST_BRIDGE_PILLAR_FLAG_CORNER_E"           : 2,
+    "RST_BRIDGE_PILLAR_FLAG_CORNER_N"           : 3,
+    "RST_BRIDGE_PILLAR_FLAG_EDGE_NE"            : 4,
+    "RST_BRIDGE_PILLAR_FLAG_EDGE_SE"            : 5,
+    "RST_BRIDGE_PILLAR_FLAG_EDGE_SW"            : 6,
+    "RST_BRIDGE_PILLAR_FLAG_EDGE_NW"            : 7,
+
+    "RST_OWI_TWO_WAY"                           : 0,
+    "RST_OWI_WEST_BOUND"                        : 1,
+    "RST_OWI_EAST_BOUND"                        : 2,
+    "RST_OWI_NO_ENTRY"                          : 3,
+
+    "RST_OWI_NORTH_BOUND"                       : 1, # Deprecated
+    "RST_OWI_SOUTH_BOUND"                       : 2, # "
+
+    "RAILTYPE_ADJACENT_CROSSING_SOUTH"          : 0,
+    "RAILTYPE_ADJACENT_CROSSING_NORTH"          : 1,
+
+    "SIGNAL_RESTRICTION_INFO_RESTRICTED"        : 0,
+    "SIGNAL_RESTRICTION_INFO_RESERVE_THROUGH_ALWAYS" : 1,
+    "SIGNAL_RESTRICTION_INFO_MAY_REVERSE"       : 2,
+
+    "SIGNAL_CONTEXT_GUI"                        : 0,
+    "SIGNAL_CONTEXT_TRACK"                      : 1,
+    "SIGNAL_CONTEXT_TUNNEL_BRIDGE_ENTRANCE"     : 2,
+    "SIGNAL_CONTEXT_TUNNEL_BRIDGE_EXIT"         : 3,
+    "SIGNAL_CONTEXT_BRIDGE_MIDDLE"              : 4,
+
+    "SIGNAL_TYPE_NORMAL"                        : 0,
+    "SIGNAL_TYPE_ENTRY"                         : 1,
+    "SIGNAL_TYPE_EXIT"                          : 2,
+    "SIGNAL_TYPE_COMBO"                         : 3,
+    "SIGNAL_TYPE_PBS"                           : 4,
+    "SIGNAL_TYPE_PBS_ONEWAY"                    : 5,
+    "SIGNAL_TYPE_PROG"                          : 6,
+    "SIGNAL_TYPE_NO_ENTRY"                      : 7,
+
+    "SIGNAL_SIDE_LEFT"                          : 0,
+    "SIGNAL_SIDE_RIGHT"                         : 1,
+
+    "NEW_LANDSCAPE_ID_ROCKS"                    : 0,
+
+    "NEW_LANDSCAPE_TYPE_ROCKS"                  : 0,
+
+    "GENERIC_CALLBACK"                          : -2,
 }
 # fmt: on
 
@@ -1255,16 +1370,18 @@ def global_param_read(info, pos):
 def param_from_info(name, info, pos):
     return expression.SpecialParameter(name, info, global_param_write, global_param_read, False, pos)
 
+def lowest_4bits(param, info):
+    return nmlop.AND(param, expression.ConstantNumeric(0x0F))
 
 # fmt: off
 global_parameters = {
     "climate":            {"num": 0x83, "size": 1},
     "loading_stage":      {"num": 0x84, "size": 4},
     "ttdpatch_version":   {"num": 0x8B, "size": 4},
-    "current_palette":    {"num": 0x8D, "size": 1},
+    "current_palette":    {"num": 0x8D, "size": 1, "function": lowest_4bits},
     "traininfo_y_offset": {"num": 0x8E, "size": 1, "writable": 1, "function": signextend},
     "game_mode":          {"num": 0x92, "size": 1},
-    "ttd_platform":       {"num": 0x9D, "size": 4},
+    "ttd_platform":       {"num": 0x9D, "size": 4, "function": lowest_4bits},
     "openttd_version":    {"num": 0xA1, "size": 4},
     "difficulty_level":   {"num": 0xA2, "size": 4},
     "date_loaded":        {"num": 0xA3, "size": 4},

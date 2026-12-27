@@ -15,7 +15,7 @@ with NML; if not, write to the Free Software Foundation, Inc.,
 
 from nml import nmlop
 
-callbacks = 0x16 * [{}]
+callbacks = {}
 
 # Possible values for 'purchase':
 # 0 (or not set): not called from purchase list
@@ -115,6 +115,8 @@ callbacks[0x02] = {
     'purchase_running_cost_factor' : {'type': 'cb', 'num': 0x36, 'var10': 0x0F, 'purchase': 2},
     'cargo_age_period'             : {'type': 'cb', 'num': 0x36, 'var10': 0x1D},
     'create_effect'                : {'type': 'cb', 'num': 0x160},
+    'articulated_part'             : {'type': 'cb', 'num': 0x16, 'flag_bit': 4, 'purchase': 1, 'feature_trigger': "multi_part_ships"},
+    'refit_part_name'              : {'type': 'cb', 'num': 0xEC008002},
 }
 callbacks[0x02].update(general_vehicle_cbs)
 
@@ -245,7 +247,10 @@ callbacks[0x0D] = {
     'purchase'        : {'type': 'cargo', 'num': 0xFF},
 }
 
-# New signals (0x0E) have no item-specific action3
+# New signals (0x0E)
+callbacks[0x0E] = {
+    'default'         : {'type': 'cargo', 'num': None},
+}
 
 # Objects
 callbacks[0x0F] = {
@@ -318,7 +323,7 @@ callbacks[0x13] = {
 
 # Roadstops
 callbacks[0x14] = {
-    'availability'    : {'type': 'cb', 'num':  0x13, 'flag_bit': 0},
+    'availability'    : {'type': 'cb', 'num':  0x13, 'flag_bit': 0, 'purchase': 2},
     'anim_control'    : {'type': 'cb', 'num': 0x140},
     'anim_next_frame' : {'type': 'cb', 'num': 0x141, 'flag_bit': 1},
     'anim_speed'      : {'type': 'cb', 'num': 0x142, 'flag_bit': 2},
@@ -344,4 +349,14 @@ callbacks[0x15] = {
     'tramtypes'       : {'type': 'cargo', 'num': 0x13},
     'roadstops'       : {'type': 'cargo', 'num': 0x14},
     'default'         : {'type': 'cargo', 'num': None},
+}
+
+# New landscape
+callbacks[0xE1] = {
+    'default'         : {'type': 'cargo', 'num': None},
+}
+
+# Town
+callbacks[0xE2] = {
+    'town_zone'       : {'type': 'cb', 'num': 0xEC008001, 'feature_trigger': "town_zone_callback"},
 }

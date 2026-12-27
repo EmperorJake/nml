@@ -415,6 +415,24 @@ def house_same_class(var, info):
                                      expression.ConstantNumeric((1 << info['size']) - 1), expression.ConstantNumeric(0x61), var.pos)
     return nmlop.VAL2(north_tile, var61, var.pos)
 
+def house_same_class_uncapped(var, info):
+    # Just using var 44 fails for non-north house tiles, as these have no class
+    # Therefore work around it using var 61
+    # Load ID of the north tile from register FF bits 24..31, and use that as param for house_other_class_town_count/house_other_class_map_count
+    north_tile = expression.Variable(expression.ConstantNumeric(0x7D), expression.ConstantNumeric(24),
+                                     expression.ConstantNumeric(0xFF), expression.ConstantNumeric(0xFF), var.pos)
+
+    var_other_class = expression.Variable(
+        expression.StringLiteral(info["mapped_variable"], None),
+        expression.ConstantNumeric(info["start"]),
+        expression.ConstantNumeric((1 << info["size"]) - 1),
+        None,
+        var.pos,
+        True
+    )
+    var_other_class.feature = info["feature"]
+
+    return nmlop.VAL2(north_tile, var_other_class, var.pos)
 
 varact2vars_houses = {
     'construction_state'    : {'var': 0x40, 'start':  0, 'size':  2},
@@ -436,6 +454,10 @@ varact2vars_houses = {
     'relative_pos'          : {'var': 0x7D, 'start':  0, 'size': 16, 'param': 0xFF},
     'house_tile'            : {'var': 0x7D, 'start': 16, 'size':  8, 'param': 0xFF},
     'house_type_id'         : {'var': 0x7D, 'start': 24, 'size':  8, 'param': 0xFF},
+    'same_house_count_town_uncapped' : {'mapped_variable': "house_same_id_town_count", 'feature': 0x07, 'start':  0, 'size': 32},
+    'same_house_count_map_uncapped' : {'mapped_variable': "house_same_id_map_count", 'feature': 0x07, 'start':  0, 'size': 32},
+    'same_class_count_town_uncapped' : {'mapped_variable': "house_other_class_town_count", 'feature': 0x07, 'start':  0, 'size': 32, 'value_function': house_same_class_uncapped},
+    'same_class_count_map_uncapped' : {'mapped_variable': "house_other_class_map_count", 'feature': 0x07, 'start':  0, 'size': 32, 'value_function': house_same_class_uncapped},
 }
 
 def cargo_accepted_nearby(name, args, pos, info):
@@ -496,6 +518,12 @@ varact2vars60x_houses = {
     'nearby_tile_house_class'            : {'var': 0x66, 'start': 16, 'size': 16, 'param_function': signed_tile_offset, 'value_function': value_sign_extend},
     'nearby_tile_house_grfid'            : {'var': 0x67, 'start':  0, 'size': 32, 'param_function': signed_tile_offset},
     'has_badge'                          : {'var': 0x7A, 'start':  0, 'size':  1, 'param_function': badge_parameter},
+    'old_house_count_town_uncapped'      : {'mapped_variable': "house_other_old_id_town_count", 'feature': 0x07, 'start':  0, 'size': 32},
+    'old_house_count_map_uncapped'       : {'mapped_variable': "house_other_old_id_map_count", 'feature': 0x07, 'start':  0, 'size': 32},
+    'other_house_count_town_uncapped'    : {'mapped_variable': "house_other_id_town_count", 'feature': 0x07, 'start':  0, 'size': 32},
+    'other_house_count_map_uncapped'     : {'mapped_variable': "house_other_id_map_count", 'feature': 0x07, 'start':  0, 'size': 32},
+    'other_class_count_town_uncapped'    : {'mapped_variable': "house_other_class_town_count", 'feature': 0x07, 'start':  0, 'size': 32},
+    'other_class_count_map_uncapped'     : {'mapped_variable': "house_other_class_map_count", 'feature': 0x07, 'start':  0, 'size': 32},
 }
 
 #
@@ -654,8 +682,20 @@ varact2vars60x_airports = {
 }
 
 #
-# New Signals (feature 0x0E) are not implemented in OpenTTD
+# New Signals (feature 0x0E)
 #
+
+varact2vars_signals = {
+    'terrain_type'          : {'var': 0x40, 'start': 0, 'size':  8},
+    'signal_restriction_info': {'mapped_variable': "signals_signal_restriction_info", 'feature': 0x0E, 'start':  0, 'size':  32},
+    'signal_context'        : {'mapped_variable': "signals_signal_context", 'feature': 0x0E, 'start':  0, 'size':  8},
+    'signal_context_is_tunnel': {'mapped_variable': "signals_signal_context", 'feature': 0x0E, 'start':  8, 'size':  1},
+    'signal_context_is_second': {'mapped_variable': "signals_signal_context", 'feature': 0x0E, 'start':  9, 'size':  1},
+    'signal_context_info'   : {'mapped_variable': "signals_signal_context", 'feature': 0x0E, 'start':  0, 'size':  32},
+    'signal_style'          : {'mapped_variable': "signals_signal_style", 'feature': 0x0E, 'start':  0, 'size':  32},
+    'signal_side'           : {'mapped_variable': "signals_signal_side", 'feature': 0x0E, 'start':  0, 'size':  1},
+    'signal_vertical_clearance': {'mapped_variable': "signals_signal_vertical_clearance", 'feature': 0x0E, 'start':  0, 'size':  8},
+}
 
 #
 # Objects (feature 0x0F)
@@ -668,6 +708,8 @@ varact2vars_objects = {
 
     'terrain_type'           : {'var': 0x41, 'start':  0, 'size':  3},
     'tile_slope'             : {'var': 0x41, 'start':  8, 'size':  5},
+    'foundation_tile_slope'        : {'mapped_variable': "object_foundation_tile_slope",        'feature': 0x0F, 'start':  0, 'size':  5},
+    'foundation_change_tile_slope' : {'mapped_variable': "object_foundation_change_tile_slope", 'feature': 0x0F, 'start':  0, 'size':  5},
 
     'build_date'             : {'var': 0x42, 'start':  0, 'size': 32},
     'animation_frame'        : {'var': 0x43, 'start':  0, 'size':  8},
@@ -718,6 +760,13 @@ varact2vars_railtype = {
     'tramtype'              : {'var': 0x45, 'start': 8, 'size':  8},
     'railtype'              : {'var': 0x45, 'start': 16, 'size': 8},
     'random_bits'           : {'var': 0x5F, 'start': 8, 'size':  2},
+    'signal_restriction_info': {'mapped_variable': "railtype_signal_restriction_info", 'feature': 0x10, 'start':  0, 'size':  32},
+    'signal_context'        : {'mapped_variable': "railtype_signal_context", 'feature': 0x10, 'start':  0, 'size':  8},
+    'signal_context_is_tunnel': {'mapped_variable': "railtype_signal_context", 'feature': 0x10, 'start':  8, 'size':  1},
+    'signal_context_info'   : {'mapped_variable': "railtype_signal_context", 'feature': 0x10, 'start':  0, 'size':  32},
+    'signal_side'           : {'mapped_variable': "railtype_signal_side", 'feature': 0x10, 'start':  0, 'size':  1},
+    'signal_vertical_clearance': {'mapped_variable': "railtype_signal_vertical_clearance", 'feature': 0x10, 'start':  0, 'size':  8},
+    'adjacent_crossing'     : {'mapped_variable': "railtype_adjacent_crossing", 'feature': 0x10, 'start':  0, 'size':  2},
 }
 
 varact2vars60x_railtype = {
@@ -737,6 +786,8 @@ varact2vars_airporttiles = {
     'animation_frame'     : {'var': 0x44, 'start':  0, 'size':  8},
     'random_bits_station' : {'var': 0x5F, 'start':  8, 'size': 16},
     'random_bits_tile'    : {'var': 0x5F, 'start': 24, 'size':  4},
+    'airport_id'          : {'mapped_variable': "airporttiles_airport_id", 'feature': 0x11, 'start': 0, 'size': 8},
+    'airport_layout'      : {'mapped_variable': "airporttiles_airport_layout", 'feature': 0x11, 'start': 0, 'size': 8},
 }
 
 varact2vars60x_airporttiles = {
@@ -814,6 +865,16 @@ varact2vars_towns = {
     'num_houses'                     : {'var': 0xB6, 'start': 0, 'size': 16},
     'percent_transported_passengers' : {'var': 0xCA, 'start': 0, 'size': 8, 'value_function': value_mul_div(101, 256)},
     'percent_transported_mail'       : {'var': 0xCB, 'start': 0, 'size': 8, 'value_function': value_mul_div(101, 256)},
+
+    'num_houses_uncapped'            : {'mapped_variable': "town_house_count", 'feature': 0xE2, 'start':  0, 'size': 32},
+    'population_uncapped'            : {'mapped_variable': "town_population", 'feature': 0xE2, 'start':  0, 'size': 32},
+    'town_zone_0_radius_square_uncapped' : {'mapped_variable': "town_zone_0_radius_square", 'feature': 0xE2, 'start':  0, 'size': 32},
+    'town_zone_1_radius_square_uncapped' : {'mapped_variable': "town_zone_1_radius_square", 'feature': 0xE2, 'start':  0, 'size': 32},
+    'town_zone_2_radius_square_uncapped' : {'mapped_variable': "town_zone_2_radius_square", 'feature': 0xE2, 'start':  0, 'size': 32},
+    'town_zone_3_radius_square_uncapped' : {'mapped_variable': "town_zone_3_radius_square", 'feature': 0xE2, 'start':  0, 'size': 32},
+    'town_zone_4_radius_square_uncapped' : {'mapped_variable': "town_zone_4_radius_square", 'feature': 0xE2, 'start':  0, 'size': 32},
+    'x_coordinate'                   : {'mapped_variable': "town_xy", 'feature': 0xE2, 'start':  0, 'size': 16},
+    'y_coordinate'                   : {'mapped_variable': "town_xy", 'feature': 0xE2, 'start': 16, 'size': 16},
 }
 
 varact2vars60x_towns = {
@@ -860,6 +921,8 @@ varact2vars_roadstop = {
 
     'animation_frame'       : {'var': 0x49, 'start':  0, 'size':  8},
 
+    'one_way_info'          : {'mapped_variable': "roadstop_misc_info", 'feature': 0x14, 'start':  0, 'size':  2},
+    'one_way_info_inferred' : {'mapped_variable': "roadstop_misc_info", 'feature': 0x14, 'start':  2, 'size':  2},
     'drawn_in_gui'          : {'var': 0x50, 'start':  4, 'size':  1},
 
     'waiting_triggers'      : {'var': 0x5F, 'start':  0, 'size':  8},
@@ -878,6 +941,7 @@ varact2vars60x_roadstop = {
     'nearby_tile_class'                 : {'var': 0x67, 'start': 24, 'size':  4, 'param_function': signed_tile_offset},
     'nearby_tile_road_stop_info'        : {'var': 0x68, 'start':  0, 'size': 32, 'param_function': signed_tile_offset},
     'nearby_tile_is_road_stop'          : {'var': 0x68, 'start':  0, 'size': 32, 'param_function': signed_tile_offset, 'value_function': lambda var, info: nmlop.CMP_NEQ(var, 0xFFFFFFFF)},
+    'nearby_tile_road_stop_id'          : {'var': 0x6B, 'start':  0, 'size': 16, 'param_function': signed_tile_offset},
     'nearby_tile_same_grf'              : {'var': 0x68, 'start':  8, 'size':  2, 'param_function': signed_tile_offset, 'value_function': value_equals(0)},
     'nearby_tile_other_grf'             : {'var': 0x68, 'start':  8, 'size':  2, 'param_function': signed_tile_offset, 'value_function': value_equals(1)},
     'nearby_tile_original_gfx'          : {'var': 0x68, 'start':  8, 'size':  2, 'param_function': signed_tile_offset, 'value_function': value_equals(2)},
@@ -887,8 +951,40 @@ varact2vars60x_roadstop = {
     'nearby_tile_is_drive_through'      : {'var': 0x68, 'start': 12, 'size':  4, 'param_function': signed_tile_offset, 'value_function': lambda var, info: nmlop.CMP_GE(var, 4)},
     'nearby_tile_stop_type'             : {'var': 0x68, 'start': 16, 'size':  4, 'param_function': signed_tile_offset},
     'nearby_tile_same_stop_type'        : {'var': 0x68, 'start': 20, 'size':  1, 'param_function': signed_tile_offset},
+    'nearby_tile_one_way_info'          : {'var': 0x68, 'start': 21, 'size':  2, 'param_function': signed_tile_offset},
     'nearby_tile_grfid'                 : {'var': 0x6A, 'start':  0, 'size': 32, 'param_function': signed_tile_offset},
-    'nearby_tile_road_stop_id'          : {'var': 0x6B, 'start':  0, 'size': 16, 'param_function': signed_tile_offset},
+    'nearby_tile_plain_road_info'       : {'mapped_variable': "roadstop_road_info_nearby_tiles", 'feature': 0x14, 'start':  0, 'size': 32, 'param_function': signed_tile_offset},
+    'nearby_tile_is_plain_road'         : {'mapped_variable': "roadstop_road_info_nearby_tiles", 'feature': 0x14, 'start':  0, 'size': 32, 'param_function': signed_tile_offset, 'value_function': lambda var, info: nmlop.CMP_NEQ(var, 0xFFFFFFFF)},
+    'nearby_tile_road_bits'             : {'mapped_variable': "roadstop_road_info_nearby_tiles", 'feature': 0x14, 'start':  0, 'size':  4, 'param_function': signed_tile_offset},
+    'nearby_tile_tram_bits'             : {'mapped_variable': "roadstop_road_info_nearby_tiles", 'feature': 0x14, 'start':  4, 'size':  4, 'param_function': signed_tile_offset},
+    'nearby_tile_road_piece'            : {'mapped_variable': "roadstop_road_info_nearby_tiles", 'feature': 0x14, 'start':  8, 'size':  8, 'param_function': signed_tile_offset},
+    'nearby_tile_tram_piece'            : {'mapped_variable': "roadstop_road_info_nearby_tiles", 'feature': 0x14, 'start': 16, 'size':  8, 'param_function': signed_tile_offset},
+    'nearby_tile_road_stop_info_v2'     : {'mapped_variable': "roadstop_road_stop_info_nearby_tiles_v2", 'feature': 0x14, 'start':  0, 'size': 32, 'param_function': signed_tile_offset},
+}
+
+#
+# New landscape (feature new_landscape)
+#
+
+varact2vars_newlandscape = {
+    'terrain_type'           : {'var': 0x40, 'start':  0, 'size':  8},
+    'tile_slope'             : {'var': 0x41, 'start':  0, 'size':  5},
+    'tile_height'            : {'var': 0x42, 'start':  0, 'size': 16},
+    'tile_hash'              : {'var': 0x43, 'start':  0, 'size': 32},
+    'landscape_type'         : {'var': 0x44, 'start':  0, 'size': 32},
+    'ground_density'         : {'var': 0x45, 'start':  0, 'size':  4},
+    'snow_present'           : {'var': 0x45, 'start':  4, 'size':  1},
+}
+
+varact2vars60x_newlandscape = {
+    'nearby_tile_info'                  : {'var': 0x60, 'start':  0, 'size': 32, 'param_function': signed_tile_offset},
+    'nearby_tile_slope'                 : {'var': 0x60, 'start':  0, 'size':  5, 'param_function': signed_tile_offset},
+    'nearby_tile_is_same_type'          : {'var': 0x60, 'start':  8, 'size':  1, 'param_function': signed_tile_offset},
+    'nearby_tile_is_water'              : {'var': 0x60, 'start':  9, 'size':  1, 'param_function': signed_tile_offset},
+    'nearby_tile_terrain_type'          : {'var': 0x60, 'start': 10, 'size':  3, 'param_function': signed_tile_offset},
+    'nearby_tile_water_class'           : {'var': 0x60, 'start': 13, 'size':  2, 'param_function': signed_tile_offset},
+    'nearby_tile_height'                : {'var': 0x60, 'start': 16, 'size':  8, 'param_function': signed_tile_offset},
+    'nearby_tile_class'                 : {'var': 0x60, 'start': 24, 'size':  4, 'param_function': signed_tile_offset},
 }
 
 #
@@ -913,8 +1009,7 @@ class VarAct2Feature:
         self.parent_scope = parent_scope
 
     def get_scope(self, var_range):
-        assert var_range in (0x89, 0x8A)
-        return self.self_scope if var_range == 0x89 else self.parent_scope
+        return self.parent_scope if var_range == 0x8A else self.self_scope
 
 
 scope_towns = VarAct2Scope("Towns", varact2vars_towns, varact2vars60x_towns, has_persistent_storage=True)
@@ -932,6 +1027,7 @@ scope_industries = VarAct2Scope(
 scope_cargos = VarAct2Scope("Cargos", {}, {})
 scope_soundeffects = VarAct2Scope("SoundEffects", {}, {})
 scope_airports = VarAct2Scope("Airports", varact2vars_airports, varact2vars60x_airports, has_persistent_storage=True)
+scope_signals = VarAct2Scope("Signals", varact2vars_signals, {})
 scope_objects = VarAct2Scope("Objects", varact2vars_objects, varact2vars60x_objects)
 scope_railtypes = VarAct2Scope("RailTypes", varact2vars_railtype, varact2vars60x_railtype)
 scope_airporttiles = VarAct2Scope("AirportTiles", varact2vars_airporttiles, varact2vars60x_airporttiles)
@@ -939,8 +1035,9 @@ scope_roadtypes = VarAct2Scope("RoadTypes", varact2vars_roadtype, varact2vars60x
 scope_tramtypes = VarAct2Scope("TramTypes", varact2vars_tramtype, varact2vars60x_tramtype)
 scope_roadstops = VarAct2Scope("RoadStops", varact2vars_roadstop, varact2vars60x_roadstop)
 scope_badges = VarAct2Scope("Badges", varact2vars_badges, {})
+scope_newlandscape = VarAct2Scope("NewLandscape", varact2vars_newlandscape, varact2vars60x_newlandscape)
 
-varact2features = [
+varact2features = dict(enumerate([
     VarAct2Feature(scope_trains, scope_trains),
     VarAct2Feature(scope_roadvehs, scope_roadvehs),
     VarAct2Feature(scope_ships, scope_ships),
@@ -955,7 +1052,7 @@ varact2features = [
     VarAct2Feature(scope_cargos, None),
     VarAct2Feature(scope_soundeffects, None),
     VarAct2Feature(scope_airports, scope_towns),
-    None,  # signals
+    VarAct2Feature(scope_signals, None),
     VarAct2Feature(scope_objects, scope_towns),
     VarAct2Feature(scope_railtypes, None),
     VarAct2Feature(scope_airporttiles, scope_airports),
@@ -963,4 +1060,6 @@ varact2features = [
     VarAct2Feature(scope_tramtypes, None),
     VarAct2Feature(scope_roadstops, scope_towns),
     VarAct2Feature(scope_badges, None),
-]
+]))
+varact2features[0xE1] = VarAct2Feature(scope_newlandscape, None)
+varact2features[0xE2] = VarAct2Feature(scope_towns, None)

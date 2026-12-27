@@ -14,7 +14,7 @@ with NML; if not, write to the Free Software Foundation, Inc.,
 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA."""
 
 from nml import generic
-from nml.actions import action1, action2
+from nml.actions import action1, action2, action7
 from nml.ast import general
 
 
@@ -43,6 +43,8 @@ def get_real_action2s(spritegroup, feature):
     loaded_list = []
     loading_list = []
     actions = []
+
+    action7.start_skip_block()
 
     if feature not in action2.features_sprite_group:
         raise generic.ScriptError(
@@ -104,6 +106,10 @@ def get_real_action2s(spritegroup, feature):
         )
     )
     spritegroup.set_action2(actions[-1], feature)
+    if feature >= 0xE0 and len(actions) > 0:
+        action7.skip_action_array_feature_test(actions, 6, "feature_id_mapping feature test (real Action 2)")
+
+    action7.end_skip_block()
     return actions
 
 

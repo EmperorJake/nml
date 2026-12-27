@@ -13,7 +13,8 @@ You should have received a copy of the GNU General Public License along
 with NML; if not, write to the Free Software Foundation, Inc.,
 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA."""
 
-from nml.actions import base_action, real_sprite
+from nml import generic
+from nml.actions import base_action, real_sprite, action7
 
 """
 Maximum number of sprites IDs.
@@ -257,5 +258,8 @@ def make_cb_failure_action1(feature):
     if feature in spriteset_collections:
         actions = []
     else:
+        last_spriteset_collection = None
         actions = [Action1(feature, 0, 1, 0)]
+        if feature >= 0xE0:
+            actions.insert(0, action7.SkipAction(9, 0x9D, 1, (1, r'\70'), 6, len(actions), "feature_id_mapping feature test (Action 1 CB failure)"))
     return (actions, 0)  # Index is currently always 0, but will change with ext. A1

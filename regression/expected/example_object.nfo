@@ -77,7 +77,7 @@
 \dx00000000 \b0 \b0 \b0 \b0 \b0
 // Name: @CB_FAILED0F
 33 * 23 02 0F FE 89
-0C 00 \dx0000FFFF
+0C 00 \dxFFFFFFFF
 \b1
 \wx8000 \dx00000000 \dx00000000 	// graphics callback -> return 0
 \wx00FE // Non-graphics callback, return graphics result
@@ -181,7 +181,7 @@
 
 // Name: @action3_0
 38 * 43 02 0F FF 89
-0C 00 \dx0000FFFF
+0C 00 \dxFFFFFFFF
 \b3
 \wx00FF \dx00000000 \dx00000000 	// company_land_purchase_switch;
 \wx8400 \dx00000157 \dx00000157 	// return 1024;

@@ -20,6 +20,25 @@ from nml.ast import base_statement
 palette_node = None
 blitter_node = None
 
+feature_test_property_mapping = False
+feature_test_action5_mapping = False
+feature_test_feature_id_mapping = False
+next_property_mapping_ids = {}
+property_mapping_ids = {}
+property_mapping_nodes = []
+action5_mapping_ids = {}
+next_action5_mapping_id = 0x6F
+feature_id_mappings = {}
+feature_id_mapping_nodes = []
+feature_tests = {}
+next_feature_test_bit = 7
+next_feature_test_bit_sval = 0x80
+next_variable_mapping_id = 0
+variable_mapping_ids = {}
+variable_mapping_nodes = []
+variable_mapping_complete = False
+grf_action_generation_enabled = False
+
 """
 Statistics about registers used for parameters.
 The 1st field is the largest parameter register used.
@@ -34,6 +53,12 @@ def print_stats():
     """
     if param_stats[0] > 0:
         generic.print_info("GRF parameter registers: {}/{}".format(param_stats[0], param_stats[1]))
+    if len(property_mapping_nodes) > 0:
+        generic.print_info("Mapped properties: {}".format(len(property_mapping_nodes)))
+    if len(variable_mapping_nodes) > 0:
+        generic.print_info("Mapped variables: {}".format(len(variable_mapping_nodes)))
+    if len(feature_id_mapping_nodes) > 0:
+        generic.print_info("Mapped features: {}".format(len(feature_id_mapping_nodes)))
 
 
 def set_palette_used(pal):
@@ -57,6 +82,109 @@ def set_preferred_blitter(blitter):
     if blitter_node:
         blitter_node.blitter = blitter
 
+
+def get_property_mapping_id(feature, name):
+    global feature_test_property_mapping
+    feature_test_property_mapping = True
+    key = (feature, name)
+    if key not in property_mapping_ids:
+        prop_id = next_property_mapping_ids.get(feature, 0xEF)
+        next_property_mapping_ids[feature] = prop_id - 1
+        property_mapping_ids[key] = prop_id
+        pm_action14_root = action14.BranchNode("A0PM")
+        pm_action14_root.subnodes.append(action14.RawTextNode("NAME", name))
+        pm_action14_root.subnodes.append(action14.BinaryNode("FEAT", 1, feature))
+        pm_action14_root.subnodes.append(action14.BinaryNode("PROP", 1, prop_id))
+        property_mapping_nodes.extend(action14.get_actions(pm_action14_root))
+    return property_mapping_ids[key]
+
+def get_variable_mapping_id(feature, name, shift, mask, param):
+    global variable_mapping_ids, variable_mapping_complete, next_variable_mapping_id
+    if param is None:
+        param = 0
+    key = (feature, name, shift, mask, param)
+    if key not in variable_mapping_ids:
+        if variable_mapping_complete:
+            raise generic.ScriptError("Cannot map variable after mapping complete")
+        var_id = next_variable_mapping_id
+        next_variable_mapping_id += 1
+        variable_mapping_ids[key] = var_id
+        pm_action14_root = action14.BranchNode("A2VM")
+        pm_action14_root.subnodes.append(action14.RawTextNode("NAME", name))
+        pm_action14_root.subnodes.append(action14.BinaryNode("FEAT", 1, feature))
+        pm_action14_root.subnodes.append(action14.BinaryNode("RMSK", 4, var_id))
+        pm_action14_root.subnodes.append(action14.BinaryNode("VSFT", 1, shift))
+        pm_action14_root.subnodes.append(action14.BinaryNode("VMSK", 4, mask))
+        if param != 0:
+            pm_action14_root.subnodes.append(action14.BinaryNode("VPRM", 4, param))
+        variable_mapping_nodes.extend(action14.get_actions(pm_action14_root))
+    return variable_mapping_ids[key]
+
+def use_feature_id(feature):
+    if feature < 0xE0 and feature != 0x14:
+        return
+
+    global feature_test_feature_id_mapping
+    feature_test_feature_id_mapping = True
+
+    if feature not in feature_id_mappings:
+        feature_id_mappings[feature] = True
+        pm_action14_root = action14.BranchNode("FIDM")
+        if feature == 0x14:
+            name = "road_stops"
+        elif feature == 0xE1:
+            name = "new_landscape"
+        elif feature == 0xE2:
+            name = "town"
+        else:
+            raise generic.ScriptError("Unknown feature ID: " + feature)
+        pm_action14_root.subnodes.append(action14.RawTextNode("NAME", name))
+        pm_action14_root.subnodes.append(action14.BinaryNode("FTID", 1, feature))
+        feature_id_mapping_nodes.extend(action14.get_actions(pm_action14_root))
+
+def get_action5_mapping_id(name, type_id=None):
+    global next_action5_mapping_id, feature_test_action5_mapping
+    feature_test_action5_mapping = True
+    if name not in action5_mapping_ids:
+        if type_id is None:
+            type_id = next_action5_mapping_id
+            next_action5_mapping_id = type_id - 1
+        action5_mapping_ids[name] = type_id
+        pm_action14_root = action14.BranchNode("A5TM")
+        pm_action14_root.subnodes.append(action14.RawTextNode("NAME", name))
+        pm_action14_root.subnodes.append(action14.BinaryNode("TYPE", 1, type_id))
+        property_mapping_nodes.extend(action14.get_actions(pm_action14_root))
+    return action5_mapping_ids[name]
+
+
+def get_feature_test_bit(name, minv, maxv, use_sval=False):
+    global next_feature_test_bit, next_feature_test_bit_sval, feature_tests
+    if (name, minv, maxv) not in feature_tests:
+        if next_feature_test_bit > 31:
+            use_sval = True
+        if use_sval:
+            bit = next_feature_test_bit_sval
+            next_feature_test_bit_sval = bit + 1
+        else:
+            bit = next_feature_test_bit
+            next_feature_test_bit = bit + 1
+        feature_tests[name, minv, maxv] = bit
+        pm_action14_root = action14.BranchNode("FTST")
+        pm_action14_root.subnodes.append(action14.RawTextNode("NAME", name))
+        if minv != 1:
+            pm_action14_root.subnodes.append(action14.BinaryNode("MINV", 2, minv))
+        if maxv != 0xFFFF:
+            pm_action14_root.subnodes.append(action14.BinaryNode("MAXV", 2, maxv))
+        if use_sval:
+            pm_action14_root.subnodes.append(action14.BinaryNode("SVAL", 4, bit))
+        else:
+            pm_action14_root.subnodes.append(action14.BinaryNode("SETP", 1, bit))
+        property_mapping_nodes.extend(action14.get_actions(pm_action14_root))
+    return feature_tests[name, minv, maxv]
+
+def enable_grf_action_generation():
+    global grf_action_generation_enabled
+    grf_action_generation_enabled = True
 
 class GRF(base_statement.BaseStatement):
     """
@@ -179,6 +307,8 @@ class GRF(base_statement.BaseStatement):
                 param.debug_print(indentation + 4)
 
     def get_action_list(self):
+        if not grf_action_generation_enabled:
+            return [self]
         global palette_node, blitter_node
         palette_node = action14.UsedPaletteNode("A")
         blitter_node = action14.BlitterNode("8")
@@ -189,7 +319,29 @@ class GRF(base_statement.BaseStatement):
         action14.param_desc_actions(action14_root, self.params)
         action14_root.subnodes.append(palette_node)
         action14_root.subnodes.append(blitter_node)
-        return action14.get_actions(action14_root) + [action8.Action8(self.grfid, self.name, self.desc)]
+        ret = action14.get_actions(action14_root)
+        if feature_test_property_mapping:
+            pmt_action14_root = action14.BranchNode("FTST")
+            pmt_action14_root.subnodes.append(action14.RawTextNode("NAME", "property_mapping"))
+            pmt_action14_root.subnodes.append(action14.BinaryNode("SETP", 1, 4))
+            ret.extend(action14.get_actions(pmt_action14_root))
+        if feature_test_action5_mapping:
+            pmt_action14_root = action14.BranchNode("FTST")
+            pmt_action14_root.subnodes.append(action14.RawTextNode("NAME", "action5_type_id_mapping"))
+            pmt_action14_root.subnodes.append(action14.BinaryNode("SETP", 1, 5))
+            ret.extend(action14.get_actions(pmt_action14_root))
+        if feature_test_feature_id_mapping:
+            pmt_action14_root = action14.BranchNode("FTST")
+            pmt_action14_root.subnodes.append(action14.RawTextNode("NAME", "feature_id_mapping"))
+            pmt_action14_root.subnodes.append(action14.BinaryNode("SETP", 1, 6))
+            ret.extend(action14.get_actions(pmt_action14_root))
+        ret.extend(feature_id_mapping_nodes)
+        ret.extend(property_mapping_nodes)
+        ret.extend(variable_mapping_nodes)
+        ret.append(action8.Action8(self.grfid, self.name, self.desc))
+        global variable_mapping_complete
+        variable_mapping_complete = True
+        return ret
 
     def __str__(self):
         ret = "grf {\n"
