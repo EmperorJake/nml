@@ -1,8 +1,16 @@
+grf {
+    grfid: "NML\22";
+    name: string(STR_REGRESSION_NAME);
+    desc: string(STR_REGRESSION_DESC);
+    version: 0;
+    min_compatible_version: 0;
+}
 
 item(FEAT_ROADTYPES, regression_road, 0) {
     property {
         label: "ROAD";
-        roadtype_flags: bitmask(ROADTYPE_FLAG_TOWN_BUILD, ROADTYPE_FLAG_DIAGONAL_MOVEMENT);
+        roadtype_flags: bitmask(ROADTYPE_FLAG_TOWN_BUILD);
+        diagonal_movement: 1;
         speed_limit: 130km/h;
     }
 }
@@ -10,6 +18,7 @@ item(FEAT_ROADTYPES, regression_road, 0) {
 item(FEAT_TRAMTYPES, regression_tram, 0) {
     property {
         label: "TRAM";
-        tramtype_flags: bitmask(TRAMTYPE_FLAG_CATENARY, TRAMTYPE_FLAG_DIAGONAL_MOVEMENT);
+        tramtype_flags: bitmask(TRAMTYPE_FLAG_CATENARY);
+        diagonal_movement: 1;
     }
 }

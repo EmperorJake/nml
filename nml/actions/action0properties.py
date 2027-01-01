@@ -1751,6 +1751,11 @@ properties[0x12] = {
     "requires_roadtype_list":    {"custom_function": lambda x: label_list(x, 0x18, "Roadtype")},
     "introduces_roadtype_list":  {"custom_function": lambda x: label_list(x, 0x19, "Roadtype")},
     "alternative_roadtype_list": {"custom_function": lambda x: label_list(x, 0x1D, "Roadtype")},
+    "diagonal_movement": {
+        "size": 1,
+        "mapped_property": "emperor_roadtype_diagonal_movement",
+        "feature_test": {"name": "action0_emperor_roadtype_diagonal_movement", "minv": 1},
+    },
     "roadtype_extra_flags"     : {"size": 1, "mapped_property": "roadtype_extra_flags"},
     "roadtype_collision_mode"  : {"size": 1, "mapped_property": "roadtype_collision_mode"},
 }
@@ -1773,6 +1778,11 @@ properties[0x13] = {
     "requires_tramtype_list":    {"custom_function": lambda x: label_list(x, 0x18, "Tramtype")},
     "introduces_tramtype_list":  {"custom_function": lambda x: label_list(x, 0x19, "Tramtype")},
     "alternative_tramtype_list": {"custom_function": lambda x: label_list(x, 0x1D, "Tramtype")},
+    "diagonal_movement": {
+        "size": 1,
+        "mapped_property": "emperor_roadtype_diagonal_movement",
+        "feature_test": {"name": "action0_emperor_roadtype_diagonal_movement", "minv": 1},
+    },
     "tramtype_extra_flags"     : {"size": 1, "mapped_property": "roadtype_extra_flags"},
     "tramtype_collision_mode"  : {"size": 1, "mapped_property": "roadtype_collision_mode"},
 }

@@ -4,6 +4,17 @@ This fork contains additional features outside of the NewGRF/NML specification w
 
 See [here](https://htmlpreview.github.io/?https://github.com/JGRennison/OpenTTD-patches/blob/jgrpp/docs/newgrf-additions-nml.html) for details of these features.
 
+## Emperor Patchpack road and tram types
+
+Set `diagonal_movement: 1;` in a roadtype or tramtype property block to enable
+diagonal paths through corners. Use `0` for conventional movement. Standard
+road and tram flags can be set independently.
+
+The compiler maps `emperor_roadtype_diagonal_movement` through Action 14 and
+skips the property on unsupported builds. Use
+`extended_feature_test("action0_emperor_roadtype_diagonal_movement")` when
+the GRF needs to warn players or select alternative graphics.
+
 * * *
 
 NML is a Python-based compiler, capable of compiling NML files (along
